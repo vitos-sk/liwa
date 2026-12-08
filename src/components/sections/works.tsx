@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { SectionHead } from "@/components/section-head";
 import { EASE } from "@/components/motion";
+import { useMedia } from "@/lib/use-media";
 import { SALON } from "@/lib/site";
 
 type Shot = { src: string; alt: string; label: string; grid: string; ratio: string };
@@ -206,6 +207,8 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
   const ref = useRef<HTMLLIElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  // Parallaxe nur auf dem Desktop: auf dem Handy ruhiges, flüssiges Wischen
+  const desktop = useMedia("(min-width: 1024px)");
 
   return (
     <motion.li
@@ -224,7 +227,7 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
         <figure
           className={`bg-blush relative aspect-[4/5] h-full overflow-hidden rounded-[var(--radius-card)] ${shot.ratio}`}
         >
-          <motion.div style={{ y }} className="absolute inset-[-8%]">
+          <motion.div style={desktop ? { y } : undefined} className="absolute inset-0 lg:inset-[-8%]">
             <Image
               src={shot.src}
               alt={shot.alt}

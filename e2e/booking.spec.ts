@@ -121,3 +121,18 @@ test("Demo-Verwaltung: Anmelden, Website-Buchung erscheint, Preis ändern", asyn
   await row.getByRole("button", { name: "Speichern" }).click();
   await expect(page.locator("section", { hasText: "Vorschau Preisliste" }).getByText("ab 49 €")).toBeVisible();
 });
+
+test("Bewertung schreiben: Validierung und Danke", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#bewertungen");
+  await section.getByRole("button", { name: "Bewertung schreiben" }).click();
+  await section.getByRole("button", { name: "Bewertung senden" }).click();
+  await expect(section.getByText("Bitte Sterne wählen.")).toBeVisible();
+  await section.getByRole("radio", { name: /5 Sterne/ }).click();
+  await section.getByLabel("Ihr Vorname").fill("Ina");
+  await section.getByLabel("E-Mail").fill("ina@example.com");
+  await section.getByLabel("Wie war Ihr Besuch?").fill("Sehr freundlich und ein toller Schnitt.");
+  await section.getByRole("button", { name: "Bewertung senden" }).click();
+  await expect(section.getByText("Danke, Ina!")).toBeVisible();
+  await expect(section.getByRole("link", { name: /Auf Google bewerten/ })).toBeVisible();
+});

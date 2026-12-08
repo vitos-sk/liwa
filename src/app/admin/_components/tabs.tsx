@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 const TABS = [
   { href: "/admin", label: "Termine" },
   { href: "/admin/warteliste", label: "Warteliste" },
+  { href: "/admin/bewertungen", label: "Bewertungen" },
   { href: "/admin/leistungen", label: "Leistungen" },
   { href: "/admin/aktuelles", label: "Aktuelles" },
   { href: "/admin/einstellungen", label: "Einstellungen" },

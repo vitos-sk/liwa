@@ -63,6 +63,14 @@ export default function Datenschutz() {
         DSGVO). Der Eintrag wird spätestens einen Tag nach dem Wunschtag automatisch gelöscht.
       </p>
 
+      <h2>Bewertungen</h2>
+      <p>
+        Wenn Sie über das Formular eine Bewertung abgeben, speichern wir Vorname, E-Mail-Adresse, Sterne und Text.
+        Vorname, Sterne und Text werden nach Prüfung auf dieser Website veröffentlicht, die E-Mail-Adresse nie; sie
+        dient nur für Rückfragen (Art. 6 Abs. 1 lit. a DSGVO, Einwilligung beim Absenden). Sie können die Löschung
+        jederzeit verlangen. Bewertungen von Google werden über die Google Places API geladen und mit Quelle angezeigt.
+      </p>
+
       <h2 id="karte">Google Maps</h2>
       <p>
         Die Karte wird erst geladen, wenn Sie auf „Karte anzeigen“ klicken. Erst dann werden Daten (u. a. Ihre

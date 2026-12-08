@@ -333,3 +333,17 @@ export async function changePasswordAction(_p: FormResult, formData: FormData): 
   if (error) return fail("Konnte nicht geändert werden.");
   return ok("Passwort geändert");
 }
+
+/* ───────────────────────── Bewertungen ───────────────────────── */
+
+export async function setReviewStatusAction(_p: FormResult, formData: FormData): Promise<FormResult> {
+  const { supabase } = await requireStaff();
+  const id = z.uuid().safeParse(formData.get("id"));
+  const status = z.enum(["approved", "rejected"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) return fail("Ungültig.");
+  const { error } = await supabase.from("reviews").update({ status: status.data }).eq("id", id.data);
+  if (error) return fail("Konnte nicht gespeichert werden.");
+  updateTag(CONTENT_TAG);
+  revalidatePath("/admin/bewertungen");
+  return ok(status.data === "approved" ? "Bewertung ist jetzt auf der Website" : "Bewertung ausgeblendet");
+}

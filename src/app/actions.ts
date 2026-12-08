@@ -3,7 +3,9 @@
 import { after } from "next/server";
 import {
   bookingSchema,
+  reviewSchema,
   waitlistSchema,
+  type ReviewState,
   type BookingInput,
   type BookingState,
   type WaitlistState,
@@ -11,7 +13,8 @@ import {
 import { getSlots, insertBooking, isWithinWindow, joinWaitlist } from "@/lib/bookings";
 import { getResolvedService } from "@/lib/content";
 import { sendBookingEmails } from "@/lib/email";
-import { isBookingLive } from "@/lib/supabase/admin";
+import { createAdminClient, isBookingLive } from "@/lib/supabase/admin";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
 
 /** Unter dieser Zeit (ms) zwischen Laden und Absenden handelt es sich fast sicher um einen Bot. */
 const MIN_FILL_MS = 2000;
@@ -115,4 +118,37 @@ export async function joinWaitlistAction(_prev: WaitlistState, formData: FormDat
   if (r === "too_many") return { status: "error", message: "Sie stehen bereits für mehrere Tage auf der Warteliste." };
   if (r === "error") return { status: "error", message: "Das hat nicht geklappt. Bitte versuchen Sie es erneut." };
   return { status: "ok" };
+}
+
+/** Bewertung über die Website: wird gespeichert und erscheint erst nach Freigabe in der Verwaltung. */
+export async function submitReviewAction(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const raw = Object.fromEntries(formData);
+  const parsed = reviewSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fieldErrors: Partial<Record<"rating" | "name" | "email" | "text", string>> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] as keyof typeof fieldErrors;
+      fieldErrors[key] ??= issue.message;
+    }
+    return { status: "error", message: "Bitte prüfen Sie Ihre Angaben.", fieldErrors };
+  }
+  const r = parsed.data;
+  const db = ADMIN_LIVE ? createAdminClient() : null;
+  if (looksLikeBot(raw) || !db) return { status: "ok", demo: !db, rating: r.rating };
+
+  // Höchstens zwei Bewertungen pro E-Mail und Tag
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const { count } = await db
+    .from("reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("email", r.email)
+    .gt("created_at", since);
+  if ((count ?? 0) >= 2) return { status: "error", message: "Sie haben heute schon eine Bewertung abgegeben. Danke!" };
+
+  const { error } = await db.from("reviews").insert({ name: r.name, email: r.email, rating: r.rating, text: r.text });
+  if (error) {
+    console.error("[review] insert", error.message);
+    return { status: "error", message: "Das hat nicht geklappt. Bitte versuchen Sie es später erneut." };
+  }
+  return { status: "ok", demo: false, rating: r.rating };
 }

@@ -31,20 +31,41 @@ export function Nav({ withNews = false }: { withNews?: boolean }) {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(links);
 
+  // Ruhig statt nervös: erst nach 32 px in eine Richtung umschalten (iOS-Schwung und Gummiband ignorieren).
+  const anchor = useRef(0);
+  const hiddenRef = useRef(false);
   useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setHidden(!open && y > prev && y > 160);
-    setSolid(y > 24);
+    if (y < 0) return;
+    const nextSolid = y > 24;
+    setSolid((s) => (s === nextSolid ? s : nextSolid));
+    if (open || y < 120) {
+      anchor.current = y;
+      if (hiddenRef.current) {
+        hiddenRef.current = false;
+        setHidden(false);
+      }
+      return;
+    }
+    const delta = y - anchor.current;
+    if (hiddenRef.current ? delta < -32 : delta > 32) {
+      hiddenRef.current = !hiddenRef.current;
+      setHidden(hiddenRef.current);
+      anchor.current = y;
+    } else if (hiddenRef.current ? delta > 0 : delta < 0) {
+      anchor.current = y; // Richtung gehalten: Bezugspunkt nachziehen
+    }
   });
 
   return (
     <>
       <motion.header
         className={`ease-soft sticky top-0 z-50 border-b transition-[background-color,border-color] duration-500 ${
-          solid || open ? "bg-cream/85 border-line/80 backdrop-blur-xl" : "border-transparent"
+          solid || open ? "bg-cream/[0.97] border-line/80 lg:bg-cream/85 lg:backdrop-blur-md" : "border-transparent"
         }`}
+        initial={false}
         animate={{ y: hidden ? "-100%" : "0%" }}
-        transition={{ duration: 0.4, ease: EASE }}
+        transition={{ duration: 0.35, ease: EASE }}
+        style={{ willChange: "transform" }}
       >
         <nav aria-label="Hauptnavigation" className="container-page flex h-16 items-center justify-between gap-4">
           <a

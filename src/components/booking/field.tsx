@@ -12,6 +12,8 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "val
   error?: string;
   valid?: boolean;
   hint?: string;
+  /** Eigene ID, wenn dasselbe Feld (z. B. "email") mehrfach auf der Seite vorkommt */
+  fieldId?: string;
 };
 
 /**
@@ -19,10 +21,10 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "val
  * 56 px hoch: bequem für den Daumen, 16 px Schrift: kein Auto-Zoom auf iOS.
  */
 export const Field = forwardRef<HTMLInputElement, Props>(function Field(
-  { name, label, value, onValue, error, valid, hint, ...rest },
+  { name, label, value, onValue, error, valid, hint, fieldId, ...rest },
   ref,
 ) {
-  const id = `f-${name}`;
+  const id = fieldId ?? `f-${name}`;
   const describedBy = [error ? `${id}-err` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ") || undefined;
 
   return (

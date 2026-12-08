@@ -4,6 +4,7 @@ import { useRef } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -31,9 +32,11 @@ export function KineticLine() {
   const boost = useTransform(velocity, [-1500, 0, 1500], [-4, 0, 4], { clamp: false });
   const direction = useRef(1);
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`);
+  const ref = useRef<HTMLElement>(null);
+  const visible = useInView(ref, { margin: "100px 0px" });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !visible) return; // außerhalb des Bildes: keine Arbeit
     const b = boost.get();
     if (b < 0) direction.current = -1;
     else if (b > 0) direction.current = 1;
@@ -53,11 +56,11 @@ export function KineticLine() {
   );
 
   return (
-    <section aria-label="Leistungen im Überblick" className="overflow-hidden py-8 sm:py-16">
+    <section ref={ref} aria-label="Leistungen im Überblick" className="overflow-hidden py-8 sm:py-16">
       <p className="sr-only">{WORDS.join(", ")}</p>
       <motion.div
         aria-hidden
-        style={{ x }}
+        style={{ x, willChange: "transform" }}
         className="flex w-max font-serif text-[clamp(4rem,2rem+9vw,10rem)] leading-none tracking-[-0.02em] whitespace-nowrap"
       >
         {row}

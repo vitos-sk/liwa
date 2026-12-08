@@ -58,3 +58,22 @@ export const waitlistSchema = z.object({
 });
 
 export type WaitlistState = { status: "idle" } | { status: "ok" } | { status: "error"; message: string };
+
+export const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1, { error: "Bitte Sterne wählen." }).max(5),
+  name: z.string().trim().min(2, { error: "Bitte Ihren Namen angeben." }).max(60),
+  email: z
+    .email({ error: "Bitte eine gültige E-Mail angeben." })
+    .max(120)
+    .transform((v) => v.toLowerCase()),
+  text: z
+    .string()
+    .trim()
+    .min(10, { error: "Ein, zwei Sätze reichen, mindestens 10 Zeichen." })
+    .max(1000, { error: "Bitte höchstens 1000 Zeichen." }),
+});
+
+export type ReviewState =
+  | { status: "idle" }
+  | { status: "ok"; demo: boolean; rating: number }
+  | { status: "error"; message: string; fieldErrors?: Partial<Record<"rating" | "name" | "email" | "text", string>> };
