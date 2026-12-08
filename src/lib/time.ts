@@ -95,3 +95,16 @@ export function isValidDate(date: string): boolean {
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
+
+const shortDateFmt = new Intl.DateTimeFormat("de-DE", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** "Mi., 9. Dez." */
+export function formatShortDate(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return shortDateFmt.format(new Date(Date.UTC(y, m - 1, d)));
+}

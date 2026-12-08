@@ -41,7 +41,6 @@ export const WEEKDAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnersta
 
 export const WEEKDAYS_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"] as const;
 
-
 /** Solange der Salon nicht zugestimmt hat: Entwurf, nicht indexieren. */
 export const IS_DRAFT = process.env.NEXT_PUBLIC_SITE_DRAFT !== "false";
 

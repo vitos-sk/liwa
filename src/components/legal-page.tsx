@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "./logo";
+import { LogoHorizontal } from "./logo";
 import { DraftBar } from "./draft-bar";
 
 /** Ruhiges Layout für Textseiten (Impressum, Datenschutz, Storno). */
@@ -9,7 +9,7 @@ export function SimplePage({ title, children }: { title: string; children: React
       <DraftBar />
       <header className="container-page flex h-20 items-center justify-between">
         <Link href="/" aria-label="Zur Startseite">
-          <Logo className="text-[2.25rem]" />
+          <LogoHorizontal />
         </Link>
         <Link href="/" className="text-muted hover:text-ink text-[0.9375rem] transition-colors">
           ← Zurück

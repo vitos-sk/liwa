@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { LogoHorizontal } from "@/components/logo";
 
 export const metadata: Metadata = {
   title: "Verwaltung",
@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="bg-cream min-h-dvh">
       <header className="container-page flex h-20 items-center justify-between">
         <Link href="/admin" className="flex items-baseline gap-3">
-          <Logo className="text-[2rem]" />
+          <LogoHorizontal />
           <span className="text-caption text-muted tracking-[0.14em] uppercase">Termine</span>
         </Link>
         <Link href="/" className="text-muted hover:text-ink text-[0.875rem]">

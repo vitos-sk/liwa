@@ -7,7 +7,7 @@ import type { BookingInput, BookingResult, BookingState } from "@/lib/booking-sc
 import { ALL_SERVICES, BOOKING_SERVICES, formatDuration, formatPrice, getService, type Service } from "@/lib/services";
 import { upcomingDays, type BookableDay } from "@/lib/slots";
 import { SALON } from "@/lib/site";
-import { formatLongDate, fromMinutes, toMinutes } from "@/lib/time";
+import { formatLongDate, formatShortDate, fromMinutes, toMinutes } from "@/lib/time";
 import { OpenStatus } from "@/components/open-status";
 import { EASE } from "@/components/motion";
 import { AutoHeight } from "./auto-height";
@@ -407,7 +407,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                       editLabel="Leistung ändern"
                     />
                     <SummaryRow
-                      label={formatLongDate(date)}
+                      label={formatShortDate(date)}
                       value={`${time} – ${endTime(time, service.durationMin)}`}
                       onEdit={() => go(2)}
                       editLabel="Zeit ändern"

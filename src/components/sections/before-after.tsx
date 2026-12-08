@@ -37,7 +37,22 @@ export function BeforeAfter() {
         <Photo alt="Nachher" tone={3} className="absolute inset-0 [&>span]:right-4 [&>span]:left-auto" />
       </motion.div>
 
-      <motion.div className="bg-paper pointer-events-none absolute inset-y-0 w-px" style={{ left }}>
+      <input
+        ref={inputRef}
+        type="range"
+        min={0}
+        max={100}
+        defaultValue={50}
+        onChange={(e) => pos.set(Number(e.target.value))}
+        onPointerDown={() => pos.stop()}
+        aria-label="Vorher und Nachher vergleichen"
+        className="peer absolute inset-0 z-10 size-full cursor-ew-resize appearance-none opacity-0"
+      />
+
+      <motion.div
+        className="bg-paper pointer-events-none absolute inset-y-0 w-px peer-focus-visible:[&>span]:outline peer-focus-visible:[&>span]:outline-2 peer-focus-visible:[&>span]:outline-offset-4 peer-focus-visible:[&>span]:outline-[var(--color-gold-deep)]"
+        style={{ left }}
+      >
         <span className="bg-paper text-ink absolute top-1/2 left-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-[0_8px_24px_-8px_rgba(42,34,28,0.4)]">
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
             <path
@@ -51,18 +66,6 @@ export function BeforeAfter() {
           </svg>
         </span>
       </motion.div>
-
-      <input
-        ref={inputRef}
-        type="range"
-        min={0}
-        max={100}
-        defaultValue={50}
-        onChange={(e) => pos.set(Number(e.target.value))}
-        onPointerDown={() => pos.stop()}
-        aria-label="Vorher und Nachher vergleichen"
-        className="absolute inset-0 size-full cursor-ew-resize appearance-none opacity-0"
-      />
     </div>
   );
 }

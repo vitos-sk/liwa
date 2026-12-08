@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Logo } from "./logo";
+import { LogoHorizontal } from "./logo";
 import { EASE } from "./motion";
 
 /**
@@ -27,14 +27,14 @@ export function Nav() {
     >
       <nav
         aria-label="Hauptnavigation"
-        className={`ease-soft mx-auto flex h-14 max-w-[76rem] items-center justify-between rounded-full border pr-2 pl-5 transition-[background-color,border-color,box-shadow] duration-500 ${
+        className={`ease-soft mx-auto flex h-14 max-w-[76rem] items-center justify-between rounded-full border pr-2 pl-2 transition-[background-color,border-color,box-shadow] duration-500 ${
           solid
             ? "bg-paper/75 border-white/60 shadow-[0_12px_40px_-24px_rgba(42,34,28,0.35)] backdrop-blur-xl"
             : "border-transparent"
         }`}
       >
         <a href="#top" aria-label="LIWA, zum Seitenanfang">
-          <Logo className="text-[2.25rem]" />
+          <LogoHorizontal />
         </a>
         <a href="#termin" className="btn btn-gold btn-sm">
           Termin
