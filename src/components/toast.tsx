@@ -60,9 +60,9 @@ export function Toaster() {
           <motion.div
             key={t.id}
             role="status"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.2 } }}
+            initial={{ opacity: 0, transform: "translate3d(0,24px,0) scale(0.96)" }}
+            animate={{ opacity: 1, transform: "translate3d(0,0px,0) scale(1)" }}
+            exit={{ opacity: 0, transform: "translate3d(0,12px,0) scale(0.98)", transition: { duration: 0.2 } }}
             transition={{ duration: 0.4, ease: EASE }}
             onPointerEnter={() => (paused.current = true)}
             onPointerLeave={() => (paused.current = false)}

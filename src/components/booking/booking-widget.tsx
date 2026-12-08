@@ -33,16 +33,17 @@ export type BookingServices = { featured: Service[]; more: Service[] };
 
 const INITIAL: BookingState = { status: "idle" };
 
+// Nur opacity + transform als String: motion übergibt das an die Web Animations API (Grafikkarte, ohne Ruckeln)
 const STEP_MOTION = {
-  initial: { opacity: 0, x: 20 },
-  animate: { opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE } },
-  exit: { opacity: 0, x: -20, transition: { duration: 0.16, ease: "easeIn" as const } },
+  initial: { opacity: 0, transform: "translate3d(16px,0,0)" },
+  animate: { opacity: 1, transform: "translate3d(0px,0,0)", transition: { duration: 0.35, ease: EASE } },
+  exit: { opacity: 0, transform: "translate3d(-12px,0,0)", transition: { duration: 0.14, ease: "easeIn" as const } },
 };
 
 const FADE = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
+  initial: { opacity: 0, transform: "translate3d(0,8px,0)" },
+  animate: { opacity: 1, transform: "translate3d(0,0px,0)", transition: { duration: 0.35, ease: EASE } },
+  exit: { opacity: 0, transition: { duration: 0.14 } },
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -180,8 +181,8 @@ function Teaser({ onOpen }: { onOpen: () => void }) {
           ) : next ? (
             <motion.span
               key={`${next.date}-${next.time}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, transform: "translate3d(0,12px,0)" }}
+              animate={{ opacity: 1, transform: "translate3d(0,0px,0)" }}
               transition={{ duration: 0.6, ease: EASE }}
               className="text-rose font-serif text-[3.75rem] leading-[0.95] tabular-nums"
             >
@@ -660,8 +661,8 @@ function BookingFlow({
                       {generalError && !generalError.slotTaken && (
                         <motion.p
                           role="alert"
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
+                          initial={{ opacity: 0, transform: "translate3d(0,-4px,0)" }}
+                          animate={{ opacity: 1, transform: "translate3d(0,0px,0)" }}
                           exit={{ opacity: 0 }}
                           className="rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]"
                         >
@@ -670,8 +671,7 @@ function BookingFlow({
                       )}
                     </AnimatePresence>
 
-                    <motion.button
-                      whileTap={{ scale: 0.98 }}
+                    <button
                       type="submit"
                       className="btn btn-primary mt-2 w-full"
                       disabled={pending}
@@ -680,9 +680,9 @@ function BookingFlow({
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.span
                           key={pending ? "p" : "i"}
-                          initial={{ opacity: 0, y: 6 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -6 }}
+                          initial={{ opacity: 0, transform: "translate3d(0,6px,0)" }}
+                          animate={{ opacity: 1, transform: "translate3d(0,0px,0)" }}
+                          exit={{ opacity: 0, transform: "translate3d(0,-6px,0)" }}
                           transition={{ duration: 0.18 }}
                           className="flex items-center gap-2"
                         >
@@ -695,7 +695,7 @@ function BookingFlow({
                           )}
                         </motion.span>
                       </AnimatePresence>
-                    </motion.button>
+                    </button>
 
                     <p className="text-muted text-center text-[0.75rem] leading-relaxed">
                       Kostenlos · Daten nur für Ihren Termin ·{" "}
@@ -824,12 +824,7 @@ function ServiceRow({
   onSelect: (s: Service) => void;
 }) {
   return (
-    <motion.li
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}
-      transition={{ duration: 0.4, ease: EASE, delay: 0.035 * index }}
-    >
+    <li className="anim-rise" style={{ "--d": `${0.03 * index}s`, "--rise": "8px" } as React.CSSProperties}>
       <button
         type="button"
         onClick={() => onSelect(s)}
@@ -847,7 +842,7 @@ function ServiceRow({
           <Chevron className="-translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
         </span>
       </button>
-    </motion.li>
+    </li>
   );
 }
 
@@ -876,17 +871,14 @@ export function TimeGrid({
               const active = t === value;
               const i = n++;
               return (
-                <motion.button
+                <button
                   key={t}
                   type="button"
                   role="radio"
                   aria-checked={active}
                   onClick={() => onPick(t)}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, ease: EASE, delay: Math.min(i * 0.015, 0.25) }}
-                  whileTap={{ scale: 0.94 }}
-                  className={`relative h-11 rounded-md text-[0.9375rem] tabular-nums transition-colors duration-200 ${
+                  style={{ "--d": `${Math.min(i * 0.012, 0.2)}s`, "--rise": "6px" } as React.CSSProperties}
+                  className={`anim-rise relative h-11 rounded-md text-[0.9375rem] tabular-nums transition-[background-color,color,transform] duration-200 active:scale-[0.94] ${
                     active ? "text-paper" : "bg-cream hover:bg-sand"
                   }`}
                 >
@@ -898,7 +890,7 @@ export function TimeGrid({
                     />
                   )}
                   <span className="relative">{t}</span>
-                </motion.button>
+                </button>
               );
             })}
           </div>

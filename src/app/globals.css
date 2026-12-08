@@ -44,7 +44,7 @@
   --animate-marquee: marquee 60s linear infinite;
   @keyframes marquee {
     to {
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
     }
   }
 }
@@ -161,5 +161,100 @@
       radial-gradient(120% 80% at 20% 10%, rgba(255, 255, 255, 0.55), transparent 60%),
       radial-gradient(90% 70% at 85% 90%, rgba(184, 146, 90, 0.28), transparent 65%),
       linear-gradient(160deg, var(--ph-a, #ebe2d4), var(--ph-b, #d9c9b1));
+  }
+}
+
+/*
+ * Bewegung ausschließlich mit transform/opacity per CSS: läuft auf der Grafikkarte,
+ * unabhängig von JavaScript, startet schon vor dem Laden der Skripte und ruckelt nicht beim Scrollen.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--rise, 24px), 0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mask-up {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: translate3d(8px, 0, 0);
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer components {
+  .anim-rise {
+    animation: rise 0.8s var(--ease-soft) var(--d, 0s) both;
+  }
+  .anim-fade {
+    animation: fade 0.8s ease-out var(--d, 0s) both;
+  }
+  .anim-mask {
+    animation: mask-up 1s var(--ease-soft) var(--d, 0s) both;
+  }
+
+  /* Einblenden beim Hineinscrollen: das Attribut data-in setzt ein kleiner Observer (layout.tsx) */
+  [data-js] .reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--rise, 24px), 0);
+    transition:
+      opacity 0.8s var(--ease-soft) var(--d, 0s),
+      transform 0.8s var(--ease-soft) var(--d, 0s);
+  }
+  [data-js] .reveal[data-in] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-js] .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .anim-rise,
+  .anim-fade,
+  .anim-mask {
+    animation: none;
+  }
+}
+
+/* Statement: Wörter färben sich entlang der Scrollposition (nur wo unterstützt, sonst sofort fertig) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .statement {
+      view-timeline-name: --statement;
+    }
+    .statement-word {
+      animation: word-in linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(10% + var(--r0) * 0.55) cover calc(10% + var(--r1) * 0.55);
+    }
   }
 }

@@ -31,7 +31,20 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field(
     <div>
       <motion.div
         className="relative"
-        animate={error ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
+        animate={
+          error
+            ? {
+                transform: [
+                  "translateX(0px)",
+                  "translateX(-6px)",
+                  "translateX(6px)",
+                  "translateX(-4px)",
+                  "translateX(4px)",
+                  "translateX(0px)",
+                ],
+              }
+            : { transform: "translateX(0px)" }
+        }
         transition={{ duration: 0.4 }}
       >
         <input
@@ -63,9 +76,9 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field(
               key="ok"
               viewBox="0 0 20 20"
               className="text-gold-deep pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
+              initial={{ opacity: 0, transform: "scale(0.6)" }}
+              animate={{ opacity: 1, transform: "scale(1)" }}
+              exit={{ opacity: 0, transform: "scale(0.6)" }}
               transition={{ duration: 0.25, ease: EASE }}
               aria-hidden
             >

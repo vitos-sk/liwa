@@ -52,9 +52,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/**
+ * Winziger Observer ohne React: setzt data-in auf .reveal-Elemente, sobald sie ins Bild kommen.
+ * Läuft vor der Hydration, beobachtet auch später gerenderte Elemente. React fasst data-in nie an.
+ */
+const REVEAL_SCRIPT = `(function(){var d=document.documentElement;d.setAttribute("data-js","");if(!("IntersectionObserver" in window)){d.removeAttribute("data-js");return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.setAttribute("data-in","");io.unobserve(e.target)}})},{rootMargin:"0px 0px -10% 0px"});function scan(n){if(n.nodeType!==1)return;if(n.classList.contains("reveal")&&!n.hasAttribute("data-in"))io.observe(n);n.querySelectorAll&&n.querySelectorAll(".reveal:not([data-in])").forEach(function(x){io.observe(x)})}function start(){scan(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(scan)})}).observe(document.body,{childList:true,subtree:true})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start()})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={`${serif.variable} ${sans.variable} ${greatVibes.variable}`}>
+    <html lang="de" className={`${serif.variable} ${sans.variable} ${greatVibes.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
+      </head>
       <body>
         <MotionProvider>
           {children}

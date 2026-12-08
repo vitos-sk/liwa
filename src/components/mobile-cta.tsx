@@ -47,9 +47,9 @@ export function MobileCta() {
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ y: "120%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "120%" }}
+          initial={{ transform: "translate3d(0,120%,0)" }}
+          animate={{ transform: "translate3d(0,0px,0)" }}
+          exit={{ transform: "translate3d(0,120%,0)" }}
           transition={{ duration: 0.45, ease: EASE }}
           className="fixed inset-x-0 bottom-0 z-40 flex gap-2 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
         >

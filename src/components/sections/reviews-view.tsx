@@ -106,16 +106,13 @@ export function ReviewsView({ index, rating, count, reviews, googleUrl, writeGoo
         aria-label="Bewertungen"
       >
         {list.slice(0, 6).map((r, i) => (
-          <motion.li
+          <li
             key={r.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ duration: 0.7, ease: EASE, delay: (i % 3) * 0.07 }}
-            className="w-[84vw] shrink-0 snap-start sm:w-[46vw] lg:w-auto"
+            style={{ "--d": `${(i % 3) * 0.07}s` } as React.CSSProperties}
+            className="reveal w-[84vw] shrink-0 snap-start sm:w-[46vw] lg:w-auto"
           >
             <ReviewCard review={r} />
-          </motion.li>
+          </li>
         ))}
       </ul>
 
@@ -132,8 +129,8 @@ export function ReviewsView({ index, rating, count, reviews, googleUrl, writeGoo
               {formOpen ? (
                 <motion.div
                   key="form"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } }}
+                  initial={{ opacity: 0, transform: "translate3d(0,8px,0)" }}
+                  animate={{ opacity: 1, transform: "translate3d(0,0px,0)", transition: { duration: 0.4, ease: EASE } }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 >
                   <ReviewForm onClose={() => setFormOpen(false)} writeGoogleUrl={writeGoogleUrl} />
@@ -458,10 +455,14 @@ function ReviewForm({ onClose, writeGoogleUrl }: { onClose: () => void; writeGoo
                 setTouched((t) => ({ ...t, rating: true }));
               }}
               onMouseEnter={() => setHover(n)}
-              whileTap={{ scale: 0.85 }}
-              className={`flex size-11 items-center justify-center transition-colors ${n <= shown ? "text-gold" : "text-line"}`}
+              className={`flex size-11 items-center justify-center transition-[color,transform] active:scale-[0.85] ${n <= shown ? "text-gold" : "text-line"}`}
             >
-              <motion.span animate={n <= shown ? { scale: [1, 1.18, 1] } : { scale: 1 }} transition={{ duration: 0.3 }}>
+              <motion.span
+                animate={
+                  n <= shown ? { transform: ["scale(1)", "scale(1.18)", "scale(1)"] } : { transform: "scale(1)" }
+                }
+                transition={{ duration: 0.3 }}
+              >
                 <StarIcon filled={n <= shown} className="size-7" />
               </motion.span>
             </motion.button>

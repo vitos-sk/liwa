@@ -185,8 +185,8 @@ function MobileMenu({
               {links.map((l, i) => (
                 <motion.li
                   key={l.href}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, transform: "translate3d(0,12px,0)" }}
+                  animate={{ opacity: 1, transform: "translate3d(0,0px,0)" }}
                   transition={{ duration: 0.35, ease: EASE, delay: 0.03 + i * 0.035 }}
                   className="border-line border-b"
                 >
@@ -207,8 +207,8 @@ function MobileMenu({
           </nav>
 
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, transform: "translate3d(0,8px,0)" }}
+            animate={{ opacity: 1, transform: "translate3d(0,0px,0)" }}
             transition={{ duration: 0.35, ease: EASE, delay: 0.15 }}
             className="flex flex-col gap-3"
           >

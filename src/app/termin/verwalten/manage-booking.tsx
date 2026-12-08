@@ -34,8 +34,8 @@ type Slots = { status: "idle" | "loading" | "error" } | { status: "ready"; list:
 const endTime = (t: string, min: number) => fromMinutes(toMinutes(t) + min);
 
 const PANEL = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+  initial: { opacity: 0, transform: "translate3d(0,10px,0)" },
+  animate: { opacity: 1, transform: "translate3d(0,0px,0)", transition: { duration: 0.4, ease: EASE } },
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 

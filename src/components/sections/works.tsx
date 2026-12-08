@@ -164,12 +164,7 @@ export function Works() {
               className="text-muted flex items-center gap-2 text-[0.8125rem] lg:hidden"
               aria-hidden
             >
-              <motion.span
-                animate={reduce ? undefined : { x: [0, 8, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              >
-                ⟷
-              </motion.span>
+              <span className="inline-block motion-safe:animate-[nudge_1.6s_ease-in-out_infinite]">⟷</span>
               Zum Blättern wischen
             </motion.p>
           )}
@@ -208,12 +203,9 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
   const desktop = useMedia("(min-width: 1024px)");
 
   return (
-    <motion.li
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, ease: EASE, delay: (index % 3) * 0.08 }}
-      className={`group relative w-[76vw] shrink-0 snap-center sm:w-[42vw] sm:snap-start lg:w-auto ${shot.grid}`}
+    <li
+      style={{ "--d": `${(index % 3) * 0.08}s`, "--rise": "32px" } as React.CSSProperties}
+      className={`reveal group relative w-[76vw] shrink-0 snap-center sm:w-[42vw] sm:snap-start lg:w-auto ${shot.grid}`}
     >
       {/* Handy: das mittige Bild ist voll, die Nachbarn treten leicht zurück */}
       <div
@@ -235,7 +227,7 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
           </figcaption>
         </figure>
       </div>
-    </motion.li>
+    </li>
   );
 }
 
