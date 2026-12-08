@@ -31,34 +31,50 @@ Ohne `.env.local` läuft alles im **Demo-Modus**: Der Online-Termin funktioniert
 ```
 src/
   app/
-    page.tsx              Startseite (statisch vorgerendert)
-    actions.ts            Server Action: Buchung (Validierung, Anti-Spam, Insert, Mails)
-    api/availability/     freie Uhrzeiten (nur Zeiten, keine Kundendaten)
-    admin/                Verwaltung für den Salon (Login per E-Mail-Link)
-    termin/stornieren/    Storno-Link für Kunden
+    page.tsx              Startseite (vorgerendert, Inhalte aus der Verwaltung gecacht)
+    actions.ts            Server Actions: Buchung, Warteliste (Validierung, Anti-Spam, Mails)
+    api/availability/     freie Uhrzeiten + nächster freier Termin (nur Zeiten, keine Kundendaten)
+    api/cron/reminders/   Erinnerung am Vortag (Vercel Cron, CRON_SECRET)
+    termin/verwalten/     Link aus der E-Mail: Termin verschieben oder stornieren
+    aktuelles/            Neuigkeiten (aus der Verwaltung)
+    admin/                Verwaltung: Termine, Warteliste, Leistungen & Preise, Aktuelles, Hinweis
     impressum/ datenschutz/
   components/
-    booking/              Buchungs-Widget (3 Schritte) + .ics-Export
+    booking/              Buchungs-Widget (zugeklappt → 3 Schritte), Warteliste, .ics-Export
     sections/             Abschnitte der Startseite
+    nav.tsx               Anker-Navigation, Menü fürs Handy
+    phone-link.tsx toast.tsx  Telefonnummer kopieren + Meldung
   lib/
     site.ts               Stammdaten (NAP), Öffnungszeiten, Kapazität
-    services.ts           Leistungen & Beispielpreise
+    services.ts           Leistungen & Beispielpreise (Verwaltung kann überschreiben)
+    content.ts            Inhalte aus Supabase ("use cache", updateTag beim Speichern)
     slots.ts time.ts      Terminlogik, Zeitzone Europe/Berlin (getestet, inkl. Zeitumstellung)
-    bookings.ts email.ts  Serverlogik
-supabase/migrations/      Schema, RLS, Doppelbuchungs-Schutz
+    bookings.ts email.ts notify.ts  Serverlogik: Buchen, Umbuchen, Warteliste, Erinnerungen
+public/photos/            Symbolbilder (CC0, siehe CREDITS.md) bis eigene Fotos kommen
+supabase/migrations/      Schema, RLS, Doppelbuchungs-Schutz, Warteliste, Inhalte
 ```
+
+## Verwaltung
+
+`/admin`, Anmeldung mit Benutzer `team` und Passwort (unter Einstellungen änderbar).
+
+- **Termine**: Übersicht 21 Tage, stornieren/wiederherstellen, telefonische Termine eintragen, Schließtage
+- **Warteliste**: wer auf einen frei werdenden Platz wartet (Benachrichtigung läuft automatisch)
+- **Leistungen**: Preise, Dauer, online buchbar, ausblenden; sofort live
+- **Aktuelles**: Beiträge schreiben, Bild wählen, veröffentlichen
+- **Einstellungen**: Hinweis-Banner oben auf der Seite, Passwort
 
 ## Online gehen
 
-1. **Supabase**: Projekt in `eu-central-1` anlegen, `supabase/migrations/*.sql` ausführen. Mitarbeiter in *Auth → Users* einladen und in `public.staff` eintragen. Optional pg_cron für `purge_old_bookings()`.
-2. **Resend**: Domain verifizieren.
-3. **Vercel**: Repo importieren, Variablen aus `.env.example` setzen, Region `fra1`.
+1. **Supabase**: Projekt `liwa` (eu-central-1) ist angelegt, Migrationen sind eingespielt, pg_cron löscht alte Daten.
+2. **Vercel**: Repo importiert. Unter *Storage → Connect Database → Supabase* das Projekt `liwa` verbinden (setzt alle Schlüssel). Zusätzlich `CRON_SECRET` setzen.
+3. **Resend** (E-Mails): Domain verifizieren, `RESEND_API_KEY`, `RESEND_FROM`, `SALON_NOTIFY_EMAIL` setzen. Ohne Resend funktioniert alles, nur ohne Mails.
 4. Nach Zustimmung des Salons: `NEXT_PUBLIC_SITE_DRAFT=false` (entfernt Entwurfs-Hinweis, erlaubt Indexierung).
 
 ## Vor dem Livegang vom Salon benötigt
 
-- Echte Preise und Dauer (`src/lib/services.ts`), Anzahl paralleler Plätze (`SALON.capacity`)
-- Fotos mit Freigabe (Vorher/Nachher) → `Photo src=…`
+- Echte Preise und Dauer (direkt in der Verwaltung), Anzahl paralleler Plätze (`SALON.capacity`)
+- Eigene Fotos mit Freigabe → ersetzen `public/photos/*`
 - 3 echte Google-Bewertungen wörtlich → `src/lib/reviews.ts` (dann erscheint das Laufband)
 - Impressum: Inhaber, E-Mail, USt-IdNr., Handwerkskammer-Nr.
 - Nächste Straßenbahn-Haltestelle

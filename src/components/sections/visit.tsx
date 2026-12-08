@@ -2,12 +2,13 @@ import { Reveal } from "@/components/motion";
 import { SectionHead } from "@/components/section-head";
 import { OpenStatus } from "@/components/open-status";
 import { SALON } from "@/lib/site";
+import { PhoneLink } from "@/components/phone-link";
 
-export function Visit() {
+export function Visit({ index = "04" }: { index?: string }) {
   return (
     <section id="anfahrt" className="scroll-mt-20 py-24 sm:py-32">
       <div className="container-page">
-        <SectionHead index="04" label="Besuch">
+        <SectionHead index={index} label="Besuch">
           Mitten in <em>Zähringen</em>
         </SectionHead>
 
@@ -38,14 +39,13 @@ export function Visit() {
           </div>
           <div>
             <p className="eyebrow">Kontakt</p>
-            <a href={SALON.phoneHref} className="text-lead hover:text-gold-deep mt-3 block">
-              {SALON.phone}
-            </a>
+            <PhoneLink className="text-lead hover:text-gold-deep mt-3 block w-fit" />
+            <p className="text-muted mt-1 text-[0.8125rem]">Tippen zum Kopieren</p>
             <a
               href={SALON.instagram}
               target="_blank"
               rel="noopener"
-              className="text-lead hover:text-gold-deep mt-1 block"
+              className="text-lead hover:text-gold-deep mt-3 block w-fit"
             >
               {SALON.instagramHandle}
             </a>

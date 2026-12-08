@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { LogoMark } from "@/components/logo";
-import { SALON } from "@/lib/site";
+import { PhoneLink } from "@/components/phone-link";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -22,9 +22,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <button type="button" onClick={reset} className="btn btn-gold">
           Erneut versuchen
         </button>
-        <a href={SALON.phoneHref} className="btn btn-ghost">
-          {SALON.phone}
-        </a>
+        <PhoneLink className="btn btn-ghost" />
       </div>
     </main>
   );

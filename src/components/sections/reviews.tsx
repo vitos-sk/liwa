@@ -3,11 +3,11 @@ import { SectionHead } from "@/components/section-head";
 import { HIGHLIGHTS, REVIEWS, type Review } from "@/lib/reviews";
 import { SALON } from "@/lib/site";
 
-export function Reviews() {
+export function Reviews({ index = "03" }: { index?: string }) {
   return (
     <section id="bewertungen" className="bg-espresso text-paper overflow-hidden py-24 sm:py-32">
       <div className="container-page">
-        <SectionHead index="03" label="Stimmen" dark>
+        <SectionHead index={index} label="Stimmen" dark>
           <span className="[&_em]:text-gold-light">
             „Bester Friseur <em>in Zähringen.“</em>
           </span>

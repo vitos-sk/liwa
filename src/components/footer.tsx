@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Reveal } from "./motion";
 import { IS_DRAFT, SALON } from "@/lib/site";
+import { PhoneLink } from "./phone-link";
 
 export function Footer() {
   return (
@@ -8,15 +9,15 @@ export function Footer() {
       <div className="container-page">
         <div className="border-line flex flex-col gap-6 border-t pt-8 sm:flex-row sm:justify-between">
           <p>
-            {SALON.street}, {SALON.zip} Freiburg ·{" "}
-            <a href={SALON.phoneHref} className="hover:text-ink">
-              {SALON.phone}
-            </a>
+            {SALON.street}, {SALON.zip} Freiburg · <PhoneLink className="hover:text-ink" />
           </p>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Rechtliches">
+          <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Weitere Seiten">
             <a href={SALON.instagram} target="_blank" rel="noopener" className="hover:text-ink">
               Instagram
             </a>
+            <Link href="/aktuelles" className="hover:text-ink">
+              Aktuelles
+            </Link>
             <Link href="/impressum" className="hover:text-ink">
               Impressum
             </Link>

@@ -121,6 +121,11 @@
     @apply min-h-10 px-5 text-[0.9375rem];
   }
 
+  /* Für Tastatur: erster Tab springt direkt zum Inhalt */
+  .skip-link {
+    @apply bg-ink text-paper fixed top-3 left-3 z-[95] -translate-y-24 rounded-full px-5 py-3 text-[0.9375rem] font-medium transition-transform focus-visible:translate-y-0;
+  }
+
   .link-arrow {
     @apply text-ink decoration-gold/50 hover:decoration-gold inline-flex items-center gap-2 font-medium underline decoration-1 underline-offset-[6px] transition-colors duration-300;
   }

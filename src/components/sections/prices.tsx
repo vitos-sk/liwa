@@ -1,10 +1,10 @@
 import { Reveal } from "@/components/motion";
 import { SectionHead } from "@/components/section-head";
-import { SERVICE_GROUPS } from "@/lib/services";
+import type { ServiceGroup } from "@/lib/services";
 import { PriceRow } from "./price-row";
 
 /** Leistungen und Preise in einem: eine Liste statt zwei Abschnitte. */
-export function Prices() {
+export function Prices({ groups }: { groups: ServiceGroup[] }) {
   return (
     <section id="leistungen" className="scroll-mt-20 py-24 sm:py-32">
       <div className="container-page grid gap-16 lg:grid-cols-[1fr_1.25fr] lg:gap-24">
@@ -23,7 +23,7 @@ export function Prices() {
         </div>
 
         <div className="flex flex-col gap-14">
-          {SERVICE_GROUPS.map((group) => (
+          {groups.map((group) => (
             <Reveal key={group.title}>
               <h3 className="eyebrow">{group.title}</h3>
               <ul className="mt-3">

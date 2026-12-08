@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/logo";
-import { SALON } from "@/lib/site";
+import { PhoneLink } from "@/components/phone-link";
 
 export default function NotFound() {
   return (
@@ -17,9 +17,7 @@ export default function NotFound() {
         <Link href="/#termin" className="btn btn-gold">
           Termin buchen
         </Link>
-        <a href={SALON.phoneHref} className="btn btn-ghost">
-          {SALON.phone}
-        </a>
+        <PhoneLink className="btn btn-ghost" />
       </div>
     </main>
   );

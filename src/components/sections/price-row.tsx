@@ -2,7 +2,7 @@
 
 import { requestBooking } from "@/components/booking/events";
 import { formatPrice, type Service } from "@/lib/services";
-import { SALON } from "@/lib/site";
+import { PhoneLink } from "@/components/phone-link";
 
 const ROW = "group relative flex w-full items-baseline justify-between gap-6 py-4 text-left outline-none";
 
@@ -15,7 +15,7 @@ export function PriceRow({ service: s }: { service: Service }) {
       </span>
       <span className="flex shrink-0 items-baseline gap-3">
         <span className="text-gold-deep translate-x-2 text-[0.8125rem] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-          {s.bookable ? "Buchen →" : "Anrufen →"}
+          {s.bookable ? "Buchen →" : "Anfragen →"}
         </span>
         <span className="text-muted group-hover:text-ink tabular-nums transition-colors duration-300">
           {formatPrice(s)}
@@ -31,9 +31,9 @@ export function PriceRow({ service: s }: { service: Service }) {
 
   if (!s.bookable) {
     return (
-      <a href={SALON.phoneHref} className={ROW} aria-label={`${s.name}, ${formatPrice(s)}. Anrufen`}>
+      <PhoneLink className={ROW} aria-label={`${s.name}, ${formatPrice(s)}. Telefonnummer kopieren`}>
         {content}
-      </a>
+      </PhoneLink>
     );
   }
   return (

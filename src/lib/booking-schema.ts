@@ -20,6 +20,9 @@ export const bookingSchema = z.object({
 export type BookingInput = z.output<typeof bookingSchema>;
 
 export type BookingResult = {
+  serviceId: string;
+  /** Geheimer Link zum Verschieben/Stornieren (null im Demo-Modus) */
+  token: string | null;
   date: string;
   time: string;
   serviceName: string;
@@ -38,3 +41,20 @@ export type BookingState =
       /** Slot ist inzwischen weg → zurück zur Zeitauswahl */
       slotTaken?: boolean;
     };
+
+export const waitlistSchema = z.object({
+  serviceId: z.string().min(1).max(40),
+  date: z.string().refine(isValidDate, { error: "Ungültiges Datum." }),
+  name: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => (v && v.length >= 2 ? v : null)),
+  email: z
+    .email({ error: "Bitte eine gültige E-Mail angeben." })
+    .max(120)
+    .transform((v) => v.toLowerCase()),
+});
+
+export type WaitlistState = { status: "idle" } | { status: "ok" } | { status: "error"; message: string };

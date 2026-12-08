@@ -1,21 +1,30 @@
 "use server";
 
 import { after } from "next/server";
-import { bookingSchema, type BookingInput, type BookingState } from "@/lib/booking-schema";
-import { getSlots, insertBooking, isWithinWindow } from "@/lib/bookings";
+import {
+  bookingSchema,
+  waitlistSchema,
+  type BookingInput,
+  type BookingState,
+  type WaitlistState,
+} from "@/lib/booking-schema";
+import { getSlots, insertBooking, isWithinWindow, joinWaitlist } from "@/lib/bookings";
+import { getResolvedService } from "@/lib/content";
 import { sendBookingEmails } from "@/lib/email";
-import { getService } from "@/lib/services";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { isBookingLive } from "@/lib/supabase/admin";
 
 /** Unter dieser Zeit (ms) zwischen Laden und Absenden handelt es sich fast sicher um einen Bot. */
 const MIN_FILL_MS = 2000;
 
+const looksLikeBot = (raw: Record<string, FormDataEntryValue>) => {
+  const startedAt = Number(raw.startedAt);
+  return Boolean(raw.website) || !startedAt || Date.now() - startedAt < MIN_FILL_MS;
+};
+
 export async function createBooking(_prev: BookingState, formData: FormData): Promise<BookingState> {
   const raw = Object.fromEntries(formData);
-
   // Honeypot / Zeitfalle: Bots bekommen eine scheinbare Bestätigung, es wird nichts gespeichert.
-  const startedAt = Number(raw.startedAt);
-  const isBot = Boolean(raw.website) || !startedAt || Date.now() - startedAt < MIN_FILL_MS;
+  const isBot = looksLikeBot(raw);
 
   const parsed = bookingSchema.safeParse(raw);
   if (!parsed.success) {
@@ -28,18 +37,20 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
   }
 
   const input = parsed.data;
-  const service = getService(input.serviceId);
+  const service = await getResolvedService(input.serviceId);
   if (!service?.bookable) {
     return { status: "error", message: "Diese Leistung ist online nicht buchbar." };
   }
 
   const result = {
+    serviceId: service.id,
+    token: null as string | null,
     date: input.date,
     time: input.time,
     serviceName: service.name,
     durationMin: service.durationMin,
     name: input.name,
-    demo: !isSupabaseConfigured,
+    demo: !isBookingLive,
   };
   if (isBot) return { status: "success", booking: result };
 
@@ -58,14 +69,7 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
       };
     }
 
-    const outcome = await insertBooking({
-      service,
-      date: input.date,
-      time: input.time,
-      name: input.name,
-      phone: input.phone,
-      email: input.email,
-    });
+    const outcome = await insertBooking({ service, ...input });
 
     if (!outcome.ok) {
       if (outcome.reason === "slot_taken") {
@@ -76,28 +80,15 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
         };
       }
       if (outcome.reason === "too_many") {
-        return {
-          status: "error",
-          message: "Sie haben bereits mehrere offene Termine. Bitte rufen Sie uns kurz an.",
-        };
+        return { status: "error", message: "Sie haben bereits mehrere offene Termine. Bitte rufen Sie uns kurz an." };
       }
       throw new Error("insert failed");
     }
 
     // Mails nach der Antwort senden: Der Kunde wartet nicht auf den Mailserver.
-    after(() =>
-      sendBookingEmails({
-        serviceName: service.name,
-        date: input.date,
-        time: input.time,
-        name: input.name,
-        phone: input.phone,
-        email: input.email,
-        cancelToken: outcome.cancelToken,
-      }),
-    );
+    after(() => sendBookingEmails({ serviceName: service.name, ...input, token: outcome.token }));
 
-    return { status: "success", booking: result };
+    return { status: "success", booking: { ...result, token: outcome.token } };
   } catch (e) {
     console.error("[booking]", e);
     return {
@@ -105,4 +96,23 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
       message: "Das hat leider nicht geklappt. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
     };
   }
+}
+
+/** "Benachrichtigen, wenn etwas frei wird" */
+export async function joinWaitlistAction(_prev: WaitlistState, formData: FormData): Promise<WaitlistState> {
+  const raw = Object.fromEntries(formData);
+  if (looksLikeBot(raw)) return { status: "ok" };
+
+  const parsed = waitlistSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", message: "Bitte prüfen Sie die E-Mail-Adresse." };
+
+  const service = await getResolvedService(parsed.data.serviceId);
+  if (!service?.bookable || !isWithinWindow(parsed.data.date, new Date())) {
+    return { status: "error", message: "Für diesen Tag ist keine Warteliste möglich." };
+  }
+
+  const r = await joinWaitlist(parsed.data);
+  if (r === "too_many") return { status: "error", message: "Sie stehen bereits für mehrere Tage auf der Warteliste." };
+  if (r === "error") return { status: "error", message: "Das hat nicht geklappt. Bitte versuchen Sie es erneut." };
+  return { status: "ok" };
 }

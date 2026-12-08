@@ -1,25 +1,37 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { LogoHorizontal } from "@/components/logo";
+import { AdminTabs } from "./_components/tabs";
 
 export const metadata: Metadata = {
-  title: "Verwaltung",
+  title: { default: "Verwaltung", template: "%s · Verwaltung LIWA" },
   robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="bg-cream min-h-dvh">
-      <header className="container-page flex h-20 items-center justify-between">
-        <Link href="/admin" className="flex items-baseline gap-3">
+      <header className="container-page flex h-20 items-center justify-between gap-4">
+        <Link href="/admin" aria-label="Verwaltung, Übersicht">
           <LogoHorizontal />
-          <span className="text-caption text-muted tracking-[0.14em] uppercase">Termine</span>
         </Link>
         <Link href="/" className="text-muted hover:text-ink text-[0.875rem]">
-          Zur Website
+          Zur Website →
         </Link>
       </header>
-      <main className="container-page max-w-[52rem] pt-8 pb-24">{children}</main>
+      <Suspense
+        fallback={
+          <div className="container-page">
+            <div className="bg-paper/70 h-12 rounded-full" />
+          </div>
+        }
+      >
+        <AdminTabs />
+      </Suspense>
+      <main id="inhalt" className="container-page max-w-[56rem] pt-10 pb-24">
+        {children}
+      </main>
     </div>
   );
 }

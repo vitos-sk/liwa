@@ -50,6 +50,18 @@ export default function Datenschutz() {
         Termin automatisch gelöscht. Bestätigungen per E-Mail versenden wir über Resend (Resend Inc., USA, EU-US Data
         Privacy Framework). Mit beiden Anbietern bestehen Auftragsverarbeitungsverträge.
       </p>
+      <p>
+        Haben Sie eine E-Mail-Adresse angegeben, erinnern wir Sie am Vortag einmal an den Termin und senden Ihnen einen
+        persönlichen Link, mit dem Sie ihn verschieben oder stornieren können. Der Link ist geheim; bitte geben Sie ihn
+        nicht weiter.
+      </p>
+
+      <h2>Warteliste</h2>
+      <p>
+        Tragen Sie sich für einen ausgebuchten Tag auf die Warteliste ein, speichern wir Ihre E-Mail-Adresse, den
+        Wunschtag und die Leistung, um Sie einmalig zu benachrichtigen, wenn ein Platz frei wird (Art. 6 Abs. 1 lit. b
+        DSGVO). Der Eintrag wird spätestens einen Tag nach dem Wunschtag automatisch gelöscht.
+      </p>
 
       <h2 id="karte">Google Maps</h2>
       <p>

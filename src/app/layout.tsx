@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Great_Vibes, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { MotionProvider } from "@/components/motion";
+import { Toaster } from "@/components/toast";
 import { IS_DRAFT, SALON, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -55,7 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={`${serif.variable} ${sans.variable} ${greatVibes.variable}`}>
       <body>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <Toaster />
+        </MotionProvider>
         <Analytics />
       </body>
     </html>

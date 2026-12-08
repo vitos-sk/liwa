@@ -1,47 +1,256 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { SALON } from "@/lib/site";
 import { LogoHorizontal } from "./logo";
 import { EASE } from "./motion";
+import { PhoneLink } from "./phone-link";
+
+export type NavLink = { href: `#${string}`; label: string };
+
+const BASE_LINKS: NavLink[] = [
+  { href: "#arbeiten", label: "Arbeiten" },
+  { href: "#leistungen", label: "Preise" },
+  { href: "#bewertungen", label: "Bewertungen" },
+  { href: "#anfahrt", label: "Anfahrt" },
+];
 
 /**
- * Nur Logo und eine Aktion. Versteckt sich beim Runterscrollen, kommt beim Hochscrollen zurück.
+ * Logo, Anker zu den Abschnitten, eine Aktion. Der aktive Abschnitt wird markiert.
+ * Versteckt sich beim Runterscrollen; auf dem Handy öffnet ein Menü die Anker in groß.
  */
-export function Nav() {
+export function Nav({ withNews = false }: { withNews?: boolean }) {
+  const links = withNews
+    ? [...BASE_LINKS.slice(0, 2), { href: "#aktuelles", label: "Aktuelles" } as NavLink, ...BASE_LINKS.slice(2)]
+    : BASE_LINKS;
+
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [open, setOpen] = useState(false);
+  const active = useActiveSection(links);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setHidden(y > prev && y > 160);
+    setHidden(!open && y > prev && y > 160);
     setSolid(y > 24);
   });
 
   return (
-    <motion.header
-      className="sticky top-3 z-50 px-3 sm:top-4 sm:px-6"
-      animate={{ y: hidden ? "-140%" : "0%" }}
-      transition={{ duration: 0.4, ease: EASE }}
-    >
-      <nav
-        aria-label="Hauptnavigation"
-        className={`ease-soft mx-auto flex h-14 max-w-[76rem] items-center justify-between rounded-full border pr-2 pl-2 transition-[background-color,border-color,box-shadow] duration-500 ${
-          solid
-            ? "bg-paper/75 border-white/60 shadow-[0_12px_40px_-24px_rgba(42,34,28,0.35)] backdrop-blur-xl"
-            : "border-transparent"
-        }`}
+    <>
+      <motion.header
+        className="sticky top-3 z-50 px-3 sm:top-4 sm:px-6"
+        animate={{ y: hidden ? "-140%" : "0%" }}
+        transition={{ duration: 0.4, ease: EASE }}
       >
-        <a href="#top" aria-label="LIWA, zum Seitenanfang">
-          <LogoHorizontal />
-        </a>
-        <a href="#termin" className="btn btn-gold btn-sm">
-          Termin
-        </a>
-      </nav>
-    </motion.header>
+        <nav
+          aria-label="Hauptnavigation"
+          className={`ease-soft mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-4 rounded-full border pr-2 pl-2 transition-[background-color,border-color,box-shadow] duration-500 ${
+            solid || open
+              ? "bg-paper/80 border-white/60 shadow-[0_12px_40px_-24px_rgba(42,34,28,0.35)] backdrop-blur-xl"
+              : "border-transparent"
+          }`}
+        >
+          <a
+            href="#top"
+            aria-label="LIWA, zum Seitenanfang"
+            className="shrink-0 rounded-full"
+            onClick={() => setOpen(false)}
+          >
+            <LogoHorizontal />
+          </a>
+
+          <ul className="hidden items-center gap-1 lg:flex">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  aria-current={active === l.href ? "true" : undefined}
+                  className={`relative block rounded-full px-4 py-2 text-[0.9375rem] transition-colors duration-300 ${
+                    active === l.href ? "text-ink" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {active === l.href && (
+                    <motion.span
+                      layoutId="nav-active"
+                      className="bg-cream absolute inset-0 rounded-full"
+                      transition={{ type: "spring", stiffness: 400, damping: 36 }}
+                    />
+                  )}
+                  <span className="relative">{l.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center gap-1.5">
+            <a href="#termin" className="btn btn-gold btn-sm" onClick={() => setOpen(false)}>
+              Termin
+            </a>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Menü schließen" : "Menü öffnen"}
+              onClick={() => setOpen((v) => !v)}
+              className="hover:bg-cream flex size-10 items-center justify-center rounded-full transition-colors lg:hidden"
+            >
+              <span className="relative block h-3 w-5" aria-hidden>
+                <motion.span
+                  className="bg-ink absolute left-0 h-[1.5px] w-full rounded-full"
+                  animate={open ? { top: "50%", rotate: 45, y: "-50%" } : { top: "0%", rotate: 0, y: "0%" }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                />
+                <motion.span
+                  className="bg-ink absolute left-0 h-[1.5px] w-full rounded-full"
+                  animate={open ? { top: "50%", rotate: -45, y: "-50%" } : { top: "100%", rotate: 0, y: "-100%" }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                />
+              </span>
+            </button>
+          </div>
+        </nav>
+      </motion.header>
+
+      <MobileMenu open={open} onClose={() => setOpen(false)} links={links} active={active} />
+    </>
   );
+}
+
+function MobileMenu({
+  open,
+  onClose,
+  links,
+  active,
+}: {
+  open: boolean;
+  onClose: () => void;
+  links: NavLink[];
+  active: string | null;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+
+  // Scroll sperren, Escape schließt, Fokus bleibt im Menü
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const first = panel.current?.querySelector<HTMLElement>("a,button");
+    first?.focus({ preventScroll: true });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = [...panel.current.querySelectorAll<HTMLElement>("a,button")];
+      const [a, z] = [items[0], items[items.length - 1]];
+      if (e.shiftKey && document.activeElement === a) {
+        e.preventDefault();
+        z.focus();
+      } else if (!e.shiftKey && document.activeElement === z) {
+        e.preventDefault();
+        a.focus();
+      }
+    };
+    const onResize = () => window.innerWidth >= 1024 && onClose();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          id="mobile-menu"
+          ref={panel}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menü"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.25, delay: 0.1 } }}
+          transition={{ duration: 0.3 }}
+          className="bg-cream/95 fixed inset-0 z-40 flex flex-col px-6 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+        >
+          <nav aria-label="Abschnitte" className="flex-1">
+            <ul className="flex flex-col">
+              {links.map((l, i) => (
+                <motion.li
+                  key={l.href}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
+                  transition={{ duration: 0.5, ease: EASE, delay: 0.05 + i * 0.05 }}
+                  className="border-line border-b"
+                >
+                  <a
+                    href={l.href}
+                    onClick={onClose}
+                    aria-current={active === l.href ? "true" : undefined}
+                    className="flex items-baseline justify-between py-4 font-serif text-[2.5rem] leading-none"
+                  >
+                    {l.label}
+                    <span className="text-muted font-sans text-[0.8125rem] tabular-nums" aria-hidden>
+                      0{i + 1}
+                    </span>
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </nav>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
+            className="flex flex-col gap-3"
+          >
+            <a href="#termin" onClick={onClose} className="btn btn-gold w-full">
+              Termin buchen
+            </a>
+            <PhoneLink className="btn btn-ghost w-full">
+              <PhoneIcon /> {SALON.phone}
+            </PhoneLink>
+            <p className="text-muted mt-2 text-center text-[0.8125rem]">{SALON.street} · Mo – Sa 09 – 18 Uhr</p>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Welcher Abschnitt ist gerade im Blick? (Mitte des Viewports) */
+function useActiveSection(links: NavLink[]) {
+  const [active, setActive] = useState<string | null>(null);
+  const key = links.map((l) => l.href).join();
+
+  useEffect(() => {
+    const els = key
+      .split(",")
+      .map((h) => document.getElementById(h.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+    const visible = new Map<string, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) =>
+          e.isIntersecting ? visible.set(e.target.id, e.intersectionRatio) : visible.delete(e.target.id),
+        );
+        const top = els.find((el) => visible.has(el.id));
+        setActive(top ? `#${top.id}` : null);
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
+
+  return active;
 }
 
 export function PhoneIcon({ className = "size-[18px]" }: { className?: string }) {

@@ -1,11 +1,14 @@
 "use client";
 
-import { motion } from "motion/react";
-import { BookingWidget } from "@/components/booking/booking-widget";
+import { AnimatePresence, motion } from "motion/react";
+import { BookingWidget, type BookingServices } from "@/components/booking/booking-widget";
+import { requestBooking } from "@/components/booking/events";
 import { EASE, MaskLine } from "@/components/motion";
+import { PhoneLink } from "@/components/phone-link";
 import { SALON } from "@/lib/site";
+import { nextFreeLabel, useNextFree } from "@/lib/use-next-free";
 
-export function Hero() {
+export function Hero({ services }: { services: BookingServices }) {
   return (
     <section className="relative pt-12 pb-16 sm:pt-20 lg:pt-24 lg:pb-24">
       <div className="container-page grid items-center gap-14 lg:grid-cols-[1fr_minmax(0,25rem)] lg:gap-20">
@@ -42,26 +45,64 @@ export function Hero() {
             transition={{ duration: 0.8, ease: EASE, delay: 0.7 }}
           >
             <p className="text-lead">Friseur &amp; Kosmetik in {SALON.district}</p>
-            <a
-              href={SALON.phoneHref}
-              className="text-muted decoration-gold/40 hover:text-ink hover:decoration-gold text-[0.9375rem] underline underline-offset-4 transition-colors"
-            >
-              {SALON.phone}
-            </a>
+            <PhoneLink className="text-muted decoration-gold/40 hover:text-ink hover:decoration-gold text-[0.9375rem] underline underline-offset-4 transition-colors" />
           </motion.div>
+
+          <NextFreePill />
         </div>
 
         <motion.div
           id="termin"
-          className="scroll-mt-24"
+          className="min-w-0 scroll-mt-24"
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 0.45 }}
         >
-          <BookingWidget />
+          <BookingWidget services={services} />
         </motion.div>
       </div>
     </section>
+  );
+}
+
+/** "● Heute noch frei · 15:30": live, ein Tipp öffnet die Buchung. */
+function NextFreePill() {
+  const next = useNextFree();
+  return (
+    <div className="relative mt-8 h-11 lg:hidden">
+      <AnimatePresence>
+        {next && (
+          <motion.button
+            type="button"
+            onClick={() => requestBooking()}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.7, ease: EASE, delay: 0.9 }}
+            className="group bg-paper/80 border-line/70 hover:border-gold/60 inline-flex h-11 items-center gap-3 rounded-full border pr-2 pl-4 text-[0.9375rem] shadow-[0_8px_24px_-16px_rgba(42,34,28,0.35)] backdrop-blur transition-colors"
+          >
+            <span className="relative flex size-2" aria-hidden>
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-600" />
+            </span>
+            <span>
+              {nextFreeLabel(next).lead} <strong className="font-semibold tabular-nums">{next.time}</strong>
+            </span>
+            <span className="bg-ink text-paper flex size-7 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5">
+              <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
+                <path
+                  d="M6 3.5L10.5 8 6 12.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 

@@ -55,7 +55,7 @@ export function LogoHorizontal({ className = "" }: Props) {
       <LogoMark size={40} />
       <span className="flex flex-col" aria-hidden>
         <span className="font-script text-gold-deep text-[1.875rem] leading-[0.9]">Liwa</span>
-        <span className="text-muted mt-0.5 text-[0.5625rem] font-medium tracking-[0.28em] uppercase">
+        <span className="text-muted mt-0.5 text-[0.5625rem] font-medium tracking-[0.28em] uppercase max-[420px]:hidden">
           Friseur &amp; Kosmetik
         </span>
       </span>

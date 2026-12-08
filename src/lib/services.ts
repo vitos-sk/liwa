@@ -86,12 +86,51 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
 export const ALL_SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.services);
 
 /** Die häufigsten Leistungen zuerst: so bleibt die Wahl im Widget kurz. */
-export const BOOKING_SERVICES: Service[] = ["damen-wsf", "herren", "balayage", "bart", "kinder", "microblading"].map(
-  (id) => ALL_SERVICES.find((s) => s.id === id)!,
-);
+export const FEATURED_IDS = ["damen-wsf", "herren", "balayage", "bart", "kinder", "microblading"];
 
-export function getService(id: string): Service | undefined {
-  return ALL_SERVICES.find((s) => s.id === id);
+export const BOOKING_SERVICES: Service[] = FEATURED_IDS.map((id) => ALL_SERVICES.find((s) => s.id === id)!);
+
+export function getService(id: string, list: Service[] = ALL_SERVICES): Service | undefined {
+  return list.find((s) => s.id === id);
+}
+
+/** Änderungen aus der Verwaltung (Tabelle service_overrides). */
+export type ServiceOverride = {
+  service_id: string;
+  price_from: number | null;
+  duration_min: number | null;
+  bookable: boolean | null;
+  hidden: boolean;
+};
+
+/** Standardwerte + Änderungen aus der Verwaltung. Ausgeblendete Leistungen fallen weg. */
+export function applyOverrides(overrides: ServiceOverride[], groups: ServiceGroup[] = SERVICE_GROUPS): ServiceGroup[] {
+  const byId = new Map(overrides.map((o) => [o.service_id, o]));
+  return groups
+    .map((g) => ({
+      title: g.title,
+      services: g.services.flatMap((s) => {
+        const o = byId.get(s.id);
+        if (!o) return [s];
+        if (o.hidden) return [];
+        return [
+          {
+            ...s,
+            priceFrom: o.price_from ?? s.priceFrom,
+            durationMin: o.duration_min ?? s.durationMin,
+            bookable: o.bookable ?? s.bookable,
+          },
+        ];
+      }),
+    }))
+    .filter((g) => g.services.length > 0);
+}
+
+/** Für das Widget: oft gebuchte Leistungen zuerst, der Rest hinter "weitere". */
+export function splitForBooking(groups: ServiceGroup[]) {
+  const all = groups.flatMap((g) => g.services).filter((s) => s.bookable);
+  const featured = FEATURED_IDS.flatMap((id) => all.filter((s) => s.id === id));
+  return { featured, more: all.filter((s) => !featured.includes(s)) };
 }
 
 export function formatPrice(s: Pick<Service, "priceFrom">): string {

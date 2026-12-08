@@ -2,18 +2,20 @@
 
 import { startTransition, useActionState, useEffect, useEffectEvent, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
-import { createBooking } from "@/app/actions";
-import type { BookingInput, BookingResult, BookingState } from "@/lib/booking-schema";
-import { ALL_SERVICES, BOOKING_SERVICES, formatDuration, formatPrice, getService, type Service } from "@/lib/services";
+import { createBooking, joinWaitlistAction } from "@/app/actions";
+import type { BookingInput, BookingResult, BookingState, WaitlistState } from "@/lib/booking-schema";
+import { formatDuration, formatPrice, getService, type Service } from "@/lib/services";
 import { upcomingDays, type BookableDay } from "@/lib/slots";
 import { SALON } from "@/lib/site";
-import { formatLongDate, formatShortDate, fromMinutes, toMinutes } from "@/lib/time";
+import { formatLongDate, formatShortDate, fromMinutes, isValidDate, toMinutes } from "@/lib/time";
+import { nextFreeLabel, useNextFree } from "@/lib/use-next-free";
 import { OpenStatus } from "@/components/open-status";
+import { PhoneLink } from "@/components/phone-link";
 import { EASE } from "@/components/motion";
 import { AutoHeight } from "./auto-height";
 import { DateStrip } from "./date-strip";
 import { Field } from "./field";
-import { BOOK_EVENT } from "./events";
+import { BOOK_EVENT, type BookRequest } from "./events";
 import { downloadIcs } from "./ics";
 
 type Step = 1 | 2 | 3;
@@ -26,8 +28,9 @@ type Slots =
 type Contact = { name: string; phone: string; email: string };
 type ContactKey = keyof Contact;
 
+export type BookingServices = { featured: Service[]; more: Service[] };
+
 const INITIAL: BookingState = { status: "idle" };
-const MORE_SERVICES = ALL_SERVICES.filter((s) => s.bookable && !BOOKING_SERVICES.includes(s));
 
 const STEP_MOTION = {
   initial: { opacity: 0, x: 20 },
@@ -35,53 +38,191 @@ const STEP_MOTION = {
   exit: { opacity: 0, x: -20, transition: { duration: 0.16, ease: "easeIn" as const } },
 };
 
+const FADE = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function validate(c: Contact): Partial<Record<ContactKey, string>> {
   const e: Partial<Record<ContactKey, string>> = {};
   if (c.name.trim().length < 2) e.name = "Bitte geben Sie Ihren Namen an.";
   const digits = c.phone.replace(/\D/g, "");
   if (!c.phone.trim()) e.phone = "Damit wir Sie bei Änderungen erreichen.";
   else if (digits.length < 6) e.phone = "Die Nummer scheint unvollständig zu sein.";
-  if (c.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email.trim()))
-    e.email = "Bitte prüfen Sie die E-Mail-Adresse.";
+  if (c.email.trim() && !EMAIL_RE.test(c.email.trim())) e.email = "Bitte prüfen Sie die E-Mail-Adresse.";
   return e;
 }
 
 const endTime = (time: string, min: number) => fromMinutes(toMinutes(time) + min);
 
 /**
- * Online-Termin in drei Schritten: Leistung → Uhrzeit → Kontakt.
+ * Online-Termin. Startet zugeklappt (ruhiger erster Eindruck, zeigt den nächsten freien Termin)
+ * und öffnet sich per Klick, Hover (Maus) oder über jeden "Termin"-Link der Seite.
+ * Danach drei Schritte: Leistung → Uhrzeit → Kontakt.
  */
-export function BookingWidget() {
+export function BookingWidget({ services }: { services: BookingServices }) {
+  const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
+  const [request, setRequest] = useState<BookRequest | null>(null);
   const [scope, animate] = useAnimate<HTMLDivElement>();
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Klick auf irgendeinen "Termin"-Link: Karte kurz golden aufleuchten lassen.
+  const pulse = useEffectEvent(() => {
+    if (!scope.current) return;
+    animate(
+      scope.current,
+      { boxShadow: ["0 0 0 0px rgba(184,146,90,0.45)", "0 0 0 14px rgba(184,146,90,0)"] },
+      { duration: 1.1, delay: 0.45, ease: "easeOut" },
+    );
+  });
+
+  const openWith = useEffectEvent((req: BookRequest | null) => {
+    if (req?.serviceId) {
+      setRequest(req);
+      setRound((r) => r + 1); // frischer Ablauf mit dieser Leistung
+    }
+    setOpen(true);
+    pulse();
+  });
+
   useEffect(() => {
-    const pulse = () =>
-      animate(
-        scope.current,
-        { boxShadow: ["0 0 0 0px rgba(184,146,90,0.45)", "0 0 0 14px rgba(184,146,90,0)"] },
-        { duration: 1.1, delay: 0.45, ease: "easeOut" },
-      );
+    // Deep-Link aus E-Mail (Warteliste): /?leistung=…&datum=…#termin
+    const q = new URLSearchParams(window.location.search);
+    const serviceId = q.get("leistung") ?? undefined;
+    const date = q.get("datum") ?? undefined;
+    // URL ist externer Zustand: einmalig beim Laden übernehmen.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (serviceId) openWith({ serviceId, date: date && isValidDate(date) ? date : undefined });
+    else if (window.location.hash === "#termin") openWith(null);
+
     const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('a[href="#termin"]')) pulse();
+      if ((e.target as HTMLElement).closest('a[href="#termin"]')) openWith(null);
     };
+    const onBook = (e: Event) => openWith((e as CustomEvent<BookRequest>).detail ?? null);
     document.addEventListener("click", onClick);
-    window.addEventListener(BOOK_EVENT, pulse);
+    window.addEventListener(BOOK_EVENT, onBook);
     return () => {
       document.removeEventListener("click", onClick);
-      window.removeEventListener(BOOK_EVENT, pulse);
+      window.removeEventListener(BOOK_EVENT, onBook);
     };
-  }, [animate, scope]);
+  }, []);
+
+  // Maus: kurz verweilen öffnet (kein versehentliches Aufklappen beim Vorbeifahren)
+  const onPointerEnter = (e: React.PointerEvent) => {
+    if (open || e.pointerType !== "mouse") return;
+    hoverTimer.current = setTimeout(() => setOpen(true), 180);
+  };
+  const onPointerLeave = () => hoverTimer.current && clearTimeout(hoverTimer.current);
 
   return (
-    <div ref={scope} className="rounded-[2rem]">
-      <BookingFlow key={round} onRestart={() => setRound((r) => r + 1)} />
+    <div ref={scope} className="min-w-0 rounded-[2rem]" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+      <div className="bg-paper relative overflow-hidden rounded-[2rem] shadow-[0_1px_2px_rgba(42,34,28,0.04),0_32px_80px_-32px_rgba(42,34,28,0.28)]">
+        <AutoHeight>
+          <AnimatePresence mode="wait" initial={false}>
+            {open ? (
+              <motion.div key={`flow-${round}`} {...FADE} id="booking-panel">
+                <BookingFlow
+                  services={services}
+                  request={request}
+                  onRestart={() => {
+                    setRequest(null);
+                    setRound((r) => r + 1);
+                  }}
+                  onCollapse={() => setOpen(false)}
+                />
+              </motion.div>
+            ) : (
+              <motion.div key="teaser" {...FADE}>
+                <Teaser onOpen={() => setOpen(true)} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </AutoHeight>
+      </div>
     </div>
   );
 }
 
-function BookingFlow({ onRestart }: { onRestart: () => void }) {
+/** Zugeklappter Zustand: nächster freier Termin + ein Knopf. */
+function Teaser({ onOpen }: { onOpen: () => void }) {
+  const next = useNextFree();
+  const label = next ? nextFreeLabel(next) : null;
+
+  return (
+    <div className="p-6 sm:p-8">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="font-serif text-[2rem] leading-none">Termin</h2>
+        <OpenStatus />
+      </div>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-expanded={false}
+        aria-controls="booking-panel"
+        className="group mt-6 block w-full text-left"
+      >
+        <span className="text-muted block text-[0.8125rem]" aria-live="polite">
+          {next === undefined ? "Freie Zeiten werden geladen …" : label ? label.lead : "Online-Termin"}
+        </span>
+        <span className="mt-1 flex items-baseline gap-2">
+          {next === undefined ? (
+            <span className="bg-cream block h-[3.5rem] w-40 animate-pulse rounded-xl" aria-hidden />
+          ) : next ? (
+            <motion.span
+              key={`${next.date}-${next.time}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE }}
+              className="text-gold-deep font-serif text-[3.75rem] leading-[0.95] tabular-nums"
+            >
+              {next.time}
+              <span className="text-muted ml-2 font-sans text-[1rem]">Uhr</span>
+            </motion.span>
+          ) : (
+            <span className="font-serif text-[2.25rem] leading-tight">Wunschzeit wählen</span>
+          )}
+        </span>
+
+        <span className="btn btn-gold mt-6 w-full">
+          Termin wählen
+          <svg
+            viewBox="0 0 16 16"
+            className="size-4 transition-transform duration-300 group-hover:translate-y-0.5"
+            aria-hidden
+          >
+            <path
+              d="M3.5 6l4.5 4.5L12.5 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </button>
+
+      <p className="text-muted mt-4 text-center text-[0.8125rem]">Ohne Anmeldung · in 30 Sekunden · kostenlos</p>
+    </div>
+  );
+}
+
+function BookingFlow({
+  services,
+  request,
+  onRestart,
+  onCollapse,
+}: {
+  services: BookingServices;
+  request: BookRequest | null;
+  onRestart: () => void;
+  onCollapse: () => void;
+}) {
+  const all = [...services.featured, ...services.more];
   const [step, setStep] = useState<Step>(1);
   const [showMore, setShowMore] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -92,25 +233,26 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
   const [contact, setContact] = useState<Contact>({ name: "", phone: "", email: "" });
   const [touched, setTouched] = useState<Partial<Record<ContactKey, boolean>>>({});
   const [submitted, setSubmitted] = useState<Contact | null>(null);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   const card = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const fieldRefs = {
-    name: useRef<HTMLInputElement>(null),
-    phone: useRef<HTMLInputElement>(null),
-    email: useRef<HTMLInputElement>(null),
-  };
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const focusField = (k: ContactKey) => ({ name: nameRef, phone: phoneRef, email: emailRef })[k].current?.focus();
   const mountedAt = useRef(0);
   const cache = useRef(new Map<string, string[]>());
   const latestKey = useRef("");
   const navigated = useRef(false);
 
-  const service = serviceId ? getService(serviceId) : undefined;
+  const service = serviceId ? getService(serviceId, all) : undefined;
 
   async function loadSlots(svc: string, d: string, list: BookableDay[], autoAdvance = 0): Promise<void> {
     const key = `${svc}|${d}`;
     latestKey.current = key;
     setDate(d);
+    setWaitlistOpen(false);
 
     let result = cache.current.get(key);
     if (!result) {
@@ -139,15 +281,19 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
     setStep(next);
   }
 
-  function chooseService(s: Service) {
+  function chooseService(s: Service, preferDate?: string) {
     const list = upcomingDays(new Date());
     setDays(list);
+    const preferred = preferDate ? list.find((x) => x.open && x.date === preferDate) : undefined;
     // Gleiche Leistung erneut gewählt: Tag und Zeit behalten.
-    if (s.id !== serviceId) {
+    if (s.id !== serviceId || preferred) {
       setServiceId(s.id);
       setTime(null);
-      const first = list.find((x) => x.open);
-      if (first) void loadSlots(s.id, first.date, list, 5);
+      if (preferred) void loadSlots(s.id, preferred.date, list);
+      else {
+        const first = list.find((x) => x.open);
+        if (first) void loadSlots(s.id, first.date, list, 5);
+      }
     }
     go(2);
   }
@@ -158,15 +304,15 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
     void loadSlots(serviceId, d, days);
   }
 
-  // "Buchen" aus der Preisliste
-  const onExternalBook = useEffectEvent((id: string) => {
-    const s = getService(id);
-    if (s?.bookable) chooseService(s);
+  // Start mit vorgewählter Leistung (Preisliste, Warteliste-Link)
+  const onRequest = useEffectEvent(() => {
+    const s = request?.serviceId ? getService(request.serviceId, all) : undefined;
+    if (s?.bookable) chooseService(s, request?.date);
   });
   useEffect(() => {
-    const handler = (e: Event) => onExternalBook((e as CustomEvent<string>).detail);
-    window.addEventListener(BOOK_EVENT, handler);
-    return () => window.removeEventListener(BOOK_EVENT, handler);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- einmalig: vorgewählte Leistung übernehmen
+    onRequest();
+    mountedAt.current = Date.now();
   }, []);
 
   const [state, dispatch, pending] = useActionState(async (prev: BookingState, fd: FormData) => {
@@ -181,16 +327,16 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
     return r;
   }, INITIAL);
 
-  useEffect(() => {
-    mountedAt.current = Date.now();
-  }, []);
-
   // Fokus & Sichtbarkeit folgen dem Ablauf.
   useEffect(() => {
-    if (!navigated.current) return;
+    if (!navigated.current) {
+      // Beim Aufklappen: Überschrift fokussieren, damit Screenreader den neuen Inhalt ansagen.
+      headingRef.current?.focus({ preventScroll: true });
+      return;
+    }
     const fine = window.matchMedia("(pointer: fine)").matches;
     if (step === 3 && state.status !== "success" && fine && !contact.name)
-      fieldRefs.name.current?.focus({ preventScroll: true });
+      nameRef.current?.focus({ preventScroll: true });
     else headingRef.current?.focus({ preventScroll: true });
 
     const r = card.current?.getBoundingClientRect();
@@ -200,9 +346,11 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, state.status]);
 
-  // Escape = ein Schritt zurück
+  // Escape = ein Schritt zurück (bzw. zuklappen)
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape" && step > 1 && state.status !== "success") go((step - 1) as Step);
+    if (e.key !== "Escape" || state.status === "success") return;
+    if (step > 1) go((step - 1) as Step);
+    else onCollapse();
   };
 
   const errors = validate(contact);
@@ -220,7 +368,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
     setTouched({ name: true, phone: true, email: true });
     const first = (["name", "phone", "email"] as const).find((k) => errors[k]);
     if (first) {
-      fieldRefs[first].current?.focus();
+      focusField(first);
       return;
     }
     const fd = new FormData(e.currentTarget);
@@ -232,17 +380,13 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
   const done = state.status === "success";
 
   return (
-    <div
-      ref={card}
-      onKeyDown={onKeyDown}
-      className="bg-paper relative overflow-hidden rounded-[2rem] p-6 shadow-[0_1px_2px_rgba(42,34,28,0.04),0_32px_80px_-32px_rgba(42,34,28,0.28)] sm:p-8"
-    >
+    <div ref={card} onKeyDown={onKeyDown} className="relative p-6 sm:p-8">
       {/* Fortschritt: eine feine Goldlinie */}
       <motion.span
         aria-hidden
         className="bg-gold absolute top-0 left-0 h-0.5"
-        initial={false}
-        animate={{ width: done ? "100%" : ["0%", "45%", "80%"][step - 1] }}
+        initial={{ width: "0%" }}
+        animate={{ width: done ? "100%" : ["12%", "45%", "80%"][step - 1] }}
         transition={{ duration: 0.6, ease: EASE }}
       />
 
@@ -264,13 +408,20 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                       tabIndex={-1}
                       className="font-serif text-[2rem] leading-none outline-none"
                     >
-                      Termin
+                      Was darf es sein?
                     </h2>
-                    <OpenStatus />
+                    <button
+                      type="button"
+                      onClick={onCollapse}
+                      aria-label="Termin-Auswahl zuklappen"
+                      className="text-muted hover:bg-cream hover:text-ink -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors"
+                    >
+                      <Chevron className="-rotate-90" />
+                    </button>
                   </div>
 
                   <ul className="-mx-3">
-                    {BOOKING_SERVICES.map((s, i) => (
+                    {services.featured.map((s, i) => (
                       <ServiceRow
                         key={s.id}
                         service={s}
@@ -281,7 +432,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                     ))}
                     <AnimatePresence initial={false}>
                       {showMore &&
-                        MORE_SERVICES.map((s, i) => (
+                        services.more.map((s, i) => (
                           <ServiceRow
                             key={s.id}
                             service={s}
@@ -295,14 +446,14 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
 
                   <div className="mt-4 flex items-center justify-between gap-4 text-[0.8125rem]">
                     <span className="text-muted">Ohne Anmeldung · in 30 Sekunden</span>
-                    {MORE_SERVICES.length > 0 && (
+                    {services.more.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowMore((v) => !v)}
                         aria-expanded={showMore}
-                        className="text-ink decoration-gold/50 hover:decoration-gold shrink-0 underline underline-offset-4"
+                        className="text-ink decoration-gold/50 hover:decoration-gold shrink-0 py-2 underline underline-offset-4"
                       >
-                        {showMore ? "Weniger" : `+${MORE_SERVICES.length} weitere`}
+                        {showMore ? "Weniger" : `+${services.more.length} weitere`}
                       </button>
                     )}
                   </div>
@@ -356,25 +507,41 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                             </button>
                           </Notice>
                         )}
-                        {slots.status === "ready" && slots.list.length === 0 && (
-                          <Notice>
-                            An diesem Tag ist leider alles vergeben.
-                            <NextFreeDay
-                              days={days}
-                              date={date}
-                              onPick={(d) => serviceId && loadSlots(serviceId, d, days, 5)}
-                            />
-                          </Notice>
+                        {slots.status === "ready" && slots.list.length === 0 && date && (
+                          <>
+                            <Notice>
+                              An diesem Tag ist leider alles vergeben.
+                              <NextFreeDay
+                                days={days}
+                                date={date}
+                                onPick={(d) => serviceId && loadSlots(serviceId, d, days, 5)}
+                              />
+                            </Notice>
+                            <Waitlist service={service} date={date} defaultName={contact.name} prominent />
+                          </>
                         )}
-                        {slots.status === "ready" && slots.list.length > 0 && (
-                          <TimeGrid
-                            slots={slots.list}
-                            value={time}
-                            onPick={(t) => {
-                              setTime(t);
-                              go(3);
-                            }}
-                          />
+                        {slots.status === "ready" && slots.list.length > 0 && date && (
+                          <>
+                            <TimeGrid
+                              slots={slots.list}
+                              value={time}
+                              onPick={(t) => {
+                                setTime(t);
+                                go(3);
+                              }}
+                            />
+                            {waitlistOpen ? (
+                              <Waitlist service={service} date={date} defaultName={contact.name} />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setWaitlistOpen(true)}
+                                className="text-muted hover:text-ink mt-5 py-1 text-[0.8125rem] underline decoration-1 underline-offset-4"
+                              >
+                                Wunschzeit nicht dabei? Benachrichtigen lassen
+                              </button>
+                            )}
+                          </>
                         )}
                       </motion.div>
                     </AnimatePresence>
@@ -423,7 +590,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                     </div>
 
                     <Field
-                      ref={fieldRefs.name}
+                      ref={nameRef}
                       name="name"
                       label="Vor- und Nachname"
                       autoComplete="name"
@@ -436,7 +603,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                       valid={touched.name && !errors.name}
                     />
                     <Field
-                      ref={fieldRefs.phone}
+                      ref={phoneRef}
                       name="phone"
                       label="Telefon"
                       type="tel"
@@ -450,7 +617,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                       valid={touched.phone && !errors.phone}
                     />
                     <Field
-                      ref={fieldRefs.email}
+                      ref={emailRef}
                       name="email"
                       label="E-Mail (optional)"
                       type="email"
@@ -464,7 +631,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                       onBlur={() => setTouched((t) => ({ ...t, email: true }))}
                       error={fieldError("email")}
                       valid={touched.email && !!contact.email && !errors.email}
-                      hint={!contact.email ? "Für Bestätigung und Storno-Link" : undefined}
+                      hint={!contact.email ? "Für Bestätigung, Erinnerung am Vortag und Umbuchen" : undefined}
                     />
 
                     <AnimatePresence>
@@ -476,10 +643,7 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
                           exit={{ opacity: 0 }}
                           className="rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]"
                         >
-                          {generalError.message}{" "}
-                          <a href={SALON.phoneHref} className="font-medium underline underline-offset-2">
-                            {SALON.phone}
-                          </a>
+                          {generalError.message} <PhoneLink className="font-medium underline underline-offset-2" />
                         </motion.p>
                       )}
                     </AnimatePresence>
@@ -528,6 +692,102 @@ function BookingFlow({ onRestart }: { onRestart: () => void }) {
   );
 }
 
+/** "Benachrichtigen, wenn an diesem Tag etwas frei wird" */
+function Waitlist({
+  service,
+  date,
+  defaultName,
+  prominent = false,
+}: {
+  service: Service;
+  date: string;
+  defaultName: string;
+  prominent?: boolean;
+}) {
+  const [email, setEmail] = useState("");
+  const [touched, setTouched] = useState(false);
+  const startedAt = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlistAction, { status: "idle" });
+
+  useEffect(() => {
+    startedAt.current = Date.now();
+    if (!prominent && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+  }, [prominent]);
+
+  const invalid = !EMAIL_RE.test(email.trim());
+  const error =
+    touched && invalid ? "Bitte prüfen Sie die E-Mail-Adresse." : state.status === "error" ? state.message : undefined;
+
+  if (state.status === "ok") {
+    return (
+      <motion.div
+        {...FADE}
+        role="status"
+        className="bg-cream mt-4 flex items-start gap-3 rounded-2xl px-5 py-4 text-[0.9375rem]"
+      >
+        <span className="text-gold-deep mt-0.5" aria-hidden>
+          ✓
+        </span>
+        <span>
+          Sie stehen auf der Warteliste. Wird am <strong className="font-medium">{formatShortDate(date)}</strong> etwas
+          frei, schreiben wir Ihnen sofort.
+        </span>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.form
+      {...FADE}
+      action={(fd) => {
+        setTouched(true);
+        if (invalid) {
+          inputRef.current?.focus();
+          return;
+        }
+        fd.set("startedAt", String(startedAt.current));
+        action(fd);
+      }}
+      noValidate
+      className={`mt-4 rounded-2xl ${prominent ? "border-line border p-4" : "bg-cream/60 p-4"}`}
+    >
+      <p className="text-[0.9375rem] font-medium">Warteliste für {formatShortDate(date)}</p>
+      <p className="text-muted mt-1 text-[0.8125rem]">
+        Sagt jemand ab, bekommen Sie eine E-Mail und können direkt buchen.
+      </p>
+      <input type="hidden" name="serviceId" value={service.id} />
+      <input type="hidden" name="date" value={date} />
+      <input type="hidden" name="name" value={defaultName} />
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <input name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1">
+          <Field
+            ref={inputRef}
+            name="email"
+            label="E-Mail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={email}
+            onValue={setEmail}
+            onBlur={() => email && setTouched(true)}
+            error={error}
+            valid={touched && !invalid}
+          />
+        </div>
+        <button type="submit" className="btn btn-ghost bg-paper h-14 shrink-0" disabled={pending} aria-busy={pending}>
+          {pending ? <Spinner /> : "Benachrichtigen"}
+        </button>
+      </div>
+    </motion.form>
+  );
+}
+
 /* ───────────────────────── Bausteine ───────────────────────── */
 
 function ServiceRow({
@@ -569,7 +829,15 @@ function ServiceRow({
   );
 }
 
-function TimeGrid({ slots, value, onPick }: { slots: string[]; value: string | null; onPick: (t: string) => void }) {
+export function TimeGrid({
+  slots,
+  value,
+  onPick,
+}: {
+  slots: string[];
+  value: string | null;
+  onPick: (t: string) => void;
+}) {
   const groups = [
     { label: "Vormittag", list: slots.filter((t) => t < "12:00") },
     { label: "Nachmittag", list: slots.filter((t) => t >= "12:00") },
@@ -754,7 +1022,9 @@ function Done({
       <h2 ref={headingRef} tabIndex={-1} className="mt-6 font-serif text-[2.25rem] leading-none outline-none">
         Bis bald, {booking.name.trim().split(/\s+/)[0]}.
       </h2>
-      <p className="text-muted mt-3">Ihr Termin ist eingetragen.</p>
+      <p className="text-muted mt-3">
+        Ihr Termin ist eingetragen.{booking.token ? " Die Bestätigung ist per E-Mail unterwegs." : ""}
+      </p>
 
       <div className="bg-cream mt-6 rounded-2xl px-5 py-4 text-left">
         <p className="font-medium">{booking.serviceName}</p>
@@ -779,13 +1049,18 @@ function Done({
       <button type="button" className="btn btn-ghost mt-4 w-full" onClick={() => downloadIcs(booking)}>
         <CalendarIcon /> In den Kalender
       </button>
-      <button
-        type="button"
-        onClick={onRestart}
-        className="text-muted hover:text-ink mt-4 text-[0.875rem] underline underline-offset-4"
-      >
-        Weiteren Termin buchen
-      </button>
+      <div className="mt-4 flex items-center justify-center gap-5 text-[0.875rem]">
+        <a
+          href={manageHref(booking)}
+          className="text-gold-deep decoration-gold/40 hover:decoration-gold underline underline-offset-4"
+        >
+          Verschieben oder stornieren
+        </a>
+        <span className="bg-line h-4 w-px" aria-hidden />
+        <button type="button" onClick={onRestart} className="text-muted hover:text-ink underline underline-offset-4">
+          Weiteren Termin
+        </button>
+      </div>
 
       {booking.demo && (
         <p className="text-muted/80 border-line/70 mt-6 border-t pt-4 text-[0.75rem] leading-relaxed">
@@ -796,7 +1071,14 @@ function Done({
   );
 }
 
-function Chevron({ className = "" }: { className?: string }) {
+/** Link zur Verwaltung des Termins (im Demo-Modus mit den Daten aus der URL). */
+function manageHref(b: BookingResult) {
+  if (b.token) return `/termin/verwalten?t=${b.token}`;
+  const q = new URLSearchParams({ t: "demo", s: b.serviceId, d: b.date, h: b.time });
+  return `/termin/verwalten?${q}`;
+}
+
+export function Chevron({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" className={`size-4 ${className}`} aria-hidden>
       <path
@@ -811,13 +1093,13 @@ function Chevron({ className = "" }: { className?: string }) {
   );
 }
 
-function Spinner() {
+export function Spinner() {
   return (
     <span className="border-espresso/25 border-t-espresso size-4 animate-spin rounded-full border-2" aria-hidden />
   );
 }
 
-function CalendarIcon() {
+export function CalendarIcon() {
   return (
     <svg viewBox="0 0 20 20" className="size-[18px]" aria-hidden>
       <rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.4" />

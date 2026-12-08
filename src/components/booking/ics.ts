@@ -10,7 +10,7 @@ const stamp = (d: Date) =>
 const escape = (s: string) => s.replace(/[\\,;]/g, (c) => `\\${c}`);
 
 /** Kalendereintrag (.ics) für Apple/Google/Outlook, komplett im Browser erzeugt. */
-export function downloadIcs(b: BookingResult) {
+export function downloadIcs(b: Pick<BookingResult, "date" | "time" | "durationMin" | "serviceName">) {
   const start = berlinToInstant(b.date, toMinutes(b.time));
   const end = new Date(start.getTime() + b.durationMin * 60_000);
   const ics = [

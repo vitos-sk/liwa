@@ -1,48 +1,59 @@
 "use client";
 
-import { useActionState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { sendMagicLink, type LoginState } from "../actions";
+import { useActionState, useState } from "react";
+import { signInAction, type LoginState } from "../actions";
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, { status: "idle" });
+  const [state, action, pending] = useActionState<LoginState, FormData>(signInAction, { status: "idle" });
+  const [show, setShow] = useState(false);
 
   return (
-    <AnimatePresence mode="wait">
-      {state.status === "sent" ? (
-        <motion.p
-          key="sent"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-paper mt-10 rounded-2xl p-6"
-          role="status"
+    <form action={action} className="mt-10 flex flex-col gap-3">
+      <label className="text-muted text-[0.8125rem]" htmlFor="user">
+        Benutzer
+      </label>
+      <input
+        id="user"
+        name="user"
+        required
+        autoComplete="username"
+        autoCapitalize="off"
+        spellCheck={false}
+        defaultValue="team"
+        className="bg-paper -mt-1 h-14 rounded-xl px-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
+      />
+      <label className="text-muted mt-2 text-[0.8125rem]" htmlFor="password">
+        Passwort
+      </label>
+      <div className="relative -mt-1">
+        <input
+          id="password"
+          name="password"
+          type={show ? "text" : "password"}
+          required
+          autoComplete="current-password"
+          autoFocus
+          className="bg-paper h-14 w-full rounded-xl pr-24 pl-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
+          aria-invalid={state.status === "error"}
+          aria-describedby={state.status === "error" ? "login-err" : undefined}
+        />
+        <button
+          type="button"
+          onClick={() => setShow((v) => !v)}
+          aria-pressed={show}
+          className="text-muted hover:text-ink absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-3 py-2 text-[0.8125rem]"
         >
-          Falls ein Konto mit dieser Adresse existiert, ist der Link unterwegs. Bitte prüfen Sie Ihr Postfach.
-        </motion.p>
-      ) : (
-        <motion.form key="form" action={action} exit={{ opacity: 0 }} className="mt-10 flex flex-col gap-3">
-          <label htmlFor="email" className="sr-only">
-            E-Mail
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="E-Mail"
-            className="bg-paper h-14 rounded-xl px-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
-          />
-          <button type="submit" className="btn btn-gold" disabled={pending}>
-            {pending ? "Wird gesendet …" : "Link senden"}
-          </button>
-          {state.status === "error" && (
-            <p role="alert" className="text-[0.875rem] text-red-800">
-              {state.message}
-            </p>
-          )}
-        </motion.form>
+          {show ? "Verbergen" : "Anzeigen"}
+        </button>
+      </div>
+      <button type="submit" className="btn btn-gold mt-3" disabled={pending} aria-busy={pending}>
+        {pending ? "Wird geprüft …" : "Anmelden"}
+      </button>
+      {state.status === "error" && (
+        <p id="login-err" role="alert" className="rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+          {state.message}
+        </p>
       )}
-    </AnimatePresence>
+    </form>
   );
 }

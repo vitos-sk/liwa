@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Alte Storno-Links aus E-Mails führen auf die neue Verwaltungsseite (Query bleibt erhalten).
+    return [{ source: "/termin/stornieren", destination: "/termin/verwalten", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
