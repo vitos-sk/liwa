@@ -258,3 +258,41 @@
     }
   }
 }
+
+/* Offenes Menü: untere Termin-Leiste weich ausblenden (nicht anklickbar, nicht vorlesbar) */
+.mobile-cta {
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+[data-menu-open] .mobile-cta {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Touch-Geräte: klar statt verspielt. Inhalte sind sofort da, keine Einblend-, Gleit- oder Höhen-Animationen.
+ * Bleiben: Rückmeldung beim Tippen, Lade-Indikatoren, der Lauftext.
+ */
+@media (pointer: coarse) {
+  [data-js] .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .anim-rise,
+  .anim-fade,
+  .anim-mask,
+  [class*="animate-[settle"],
+  [class*="animate-[draw"] {
+    animation: none !important;
+  }
+  .auto-height {
+    transition: none !important;
+  }
+  .statement-word {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}

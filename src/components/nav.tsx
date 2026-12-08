@@ -130,6 +130,8 @@ function MobileMenu({
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
+    // Signal für andere fixierte Elemente (untere Leiste), sich auszublenden
+    html.setAttribute("data-menu-open", "");
     panel.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
@@ -150,6 +152,7 @@ function MobileMenu({
     window.addEventListener("resize", onResize);
     return () => {
       html.style.overflow = prev;
+      html.removeAttribute("data-menu-open");
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };

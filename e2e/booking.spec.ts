@@ -136,3 +136,15 @@ test("Bewertung schreiben: Validierung und Danke", async ({ page }) => {
   await expect(section.getByText("Danke, Ina!")).toBeVisible();
   await expect(section.getByRole("link", { name: /Auf Google bewerten/ })).toBeVisible();
 });
+
+test("Menü öffnen blendet die untere Termin-Leiste aus", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("leistungen")!.offsetTop));
+  const cta = page.locator(".mobile-cta");
+  await expect(cta).toBeVisible();
+  await page.getByRole("button", { name: "Menü öffnen" }).click();
+  await expect(cta).toBeHidden();
+  await page.getByRole("button", { name: "Menü schließen" }).click();
+  await expect(cta).toBeVisible();
+});

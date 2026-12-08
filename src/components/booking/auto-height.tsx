@@ -30,7 +30,7 @@ export function AutoHeight({ children, className = "" }: { children: React.React
 
   return (
     <div
-      className={`-m-2 overflow-hidden motion-safe:transition-[height] motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`}
+      className={`auto-height -m-2 overflow-hidden motion-safe:transition-[height] motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`}
       style={{ height: height === null ? "auto" : height, transitionDuration: animate ? undefined : "0s" }}
     >
       <div ref={inner} className="p-2">

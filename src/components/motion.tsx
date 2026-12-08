@@ -1,15 +1,20 @@
 "use client";
 
 import { MotionConfig } from "motion/react";
+import { useMedia } from "@/lib/use-media";
 
 /** Eine Kurve, eine Dauer-Skala für die ganze Seite: ruhig, nie verspielt. */
 export const EASE = [0.22, 1, 0.36, 1] as const;
 export const DURATION = { fast: 0.2, base: 0.45, slow: 0.8 } as const;
 
-/** Respektiert "Bewegung reduzieren" im Betriebssystem. */
+/**
+ * Respektiert "Bewegung reduzieren". Auf Touch-Geräten (Handy, Tablet) springen alle motion-Animationen
+ * sofort ans Ziel: die App fühlt sich dort klar und direkt an, nichts zieht nach oder ruckelt.
+ */
 export function MotionProvider({ children }: { children: React.ReactNode }) {
+  const touch = useMedia("(pointer: coarse)");
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: DURATION.base, ease: EASE }}>
+    <MotionConfig reducedMotion="user" skipAnimations={touch} transition={{ duration: DURATION.base, ease: EASE }}>
       {children}
     </MotionConfig>
   );

@@ -51,7 +51,7 @@ export function MobileCta() {
           animate={{ transform: "translate3d(0,0px,0)" }}
           exit={{ transform: "translate3d(0,120%,0)" }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="fixed inset-x-0 bottom-0 z-40 flex gap-2 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
+          className="mobile-cta fixed inset-x-0 bottom-0 z-40 flex gap-2 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
         >
           <PhoneLink className="btn border-ink/10 bg-paper shrink-0 border px-4 shadow-[0_8px_24px_-12px_rgba(42,34,28,0.35)]">
             <PhoneIcon />
