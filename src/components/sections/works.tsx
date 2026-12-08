@@ -204,15 +204,11 @@ function ArrowButton({ dir, disabled, onClick }: { dir: 1 | -1; disabled: boolea
 }
 
 function Tile({ shot, index, active }: { shot: Shot; index: number; active: boolean }) {
-  const ref = useRef<HTMLLIElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-  // Parallaxe nur auf dem Desktop: auf dem Handy ruhiges, flüssiges Wischen
+  // Parallaxe nur auf dem Desktop: auf dem Handy gar keine Scroll-Berechnung, ruhiges Wischen
   const desktop = useMedia("(min-width: 1024px)");
 
   return (
     <motion.li
-      ref={ref}
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
@@ -227,15 +223,7 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
         <figure
           className={`bg-blush relative aspect-[4/5] h-full overflow-hidden rounded-[var(--radius-card)] ${shot.ratio}`}
         >
-          <motion.div style={desktop ? { y } : undefined} className="absolute inset-0 lg:inset-[-8%]">
-            <Image
-              src={shot.src}
-              alt={shot.alt}
-              fill
-              sizes="(min-width: 1024px) 40vw, 80vw"
-              className="ease-soft object-cover saturate-[.82] sepia-[.12] transition-[transform,filter] duration-[1.2s] group-hover:scale-[1.04] group-hover:saturate-100 group-hover:sepia-0"
-            />
-          </motion.div>
+          {desktop ? <ParallaxImage shot={shot} /> : <TileImage shot={shot} />}
           {/* warmer Schleier: bindet fremde Fotos an die Palette */}
           <span
             aria-hidden
@@ -248,5 +236,25 @@ function Tile({ shot, index, active }: { shot: Shot; index: number; active: bool
         </figure>
       </div>
     </motion.li>
+  );
+}
+
+const IMG_CLS =
+  "ease-soft object-cover saturate-[.82] sepia-[.12] transition-[transform,filter] duration-[1.2s] group-hover:scale-[1.04] group-hover:saturate-100 group-hover:sepia-0";
+
+function TileImage({ shot }: { shot: Shot }) {
+  return <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 640px) 42vw, 76vw" className={IMG_CLS} />;
+}
+
+function ParallaxImage({ shot }: { shot: Shot }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  return (
+    <div ref={ref} className="absolute inset-0">
+      <motion.div style={{ y }} className="absolute inset-[-8%]">
+        <Image src={shot.src} alt={shot.alt} fill sizes="40vw" className={IMG_CLS} />
+      </motion.div>
+    </div>
   );
 }

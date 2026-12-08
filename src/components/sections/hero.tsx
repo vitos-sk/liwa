@@ -115,7 +115,7 @@ function NextFreePill() {
             initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.7, ease: EASE, delay: 0.9 }}
-            className="group bg-paper/80 border-line/70 hover:border-gold/60 inline-flex h-11 items-center gap-3 rounded-md border pr-2 pl-4 text-[0.9375rem] shadow-[0_8px_24px_-16px_rgba(42,34,28,0.35)] backdrop-blur transition-colors"
+            className="group bg-paper border-line/70 hover:border-gold/60 inline-flex h-11 items-center gap-3 rounded-md border pr-2 pl-4 text-[0.9375rem] shadow-[0_8px_24px_-16px_rgba(42,34,28,0.35)] transition-colors"
           >
             <span className="relative flex size-2" aria-hidden>
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />

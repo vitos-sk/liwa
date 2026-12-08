@@ -17,7 +17,16 @@ export function MobileCta() {
       (el): el is HTMLElement => el !== null,
     );
     const visible = new Set<Element>();
-    const update = () => setShow(visible.size === 0 && window.scrollY > 200);
+    // Nur bei Änderung neu rendern, Scroll-Prüfung höchstens einmal pro Frame
+    let frame = 0;
+    const compute = () => {
+      frame = 0;
+      const next = visible.size === 0 && window.scrollY > 200;
+      setShow((s) => (s === next ? s : next));
+    };
+    const update = () => {
+      if (!frame) frame = requestAnimationFrame(compute);
+    };
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
@@ -29,6 +38,7 @@ export function MobileCta() {
     window.addEventListener("scroll", update, { passive: true });
     return () => {
       io.disconnect();
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
     };
   }, []);
@@ -43,7 +53,7 @@ export function MobileCta() {
           transition={{ duration: 0.45, ease: EASE }}
           className="fixed inset-x-0 bottom-0 z-40 flex gap-2 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
         >
-          <PhoneLink className="btn border-ink/10 bg-paper/90 shrink-0 border px-4 shadow-[0_8px_32px_-12px_rgba(42,34,28,0.4)] backdrop-blur-xl">
+          <PhoneLink className="btn border-ink/10 bg-paper shrink-0 border px-4 shadow-[0_8px_24px_-12px_rgba(42,34,28,0.35)]">
             <PhoneIcon />
           </PhoneLink>
           <a href="#termin" className="btn btn-primary flex-1 shadow-[0_8px_32px_-12px_rgba(42,34,28,0.5)]">

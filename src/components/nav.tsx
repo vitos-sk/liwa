@@ -26,46 +26,22 @@ export function Nav({ withNews = false }: { withNews?: boolean }) {
     : BASE_LINKS;
 
   const { scrollY } = useScroll();
-  const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection(links);
 
-  // Ruhig statt nervös: erst nach 32 px in eine Richtung umschalten (iOS-Schwung und Gummiband ignorieren).
-  const anchor = useRef(0);
-  const hiddenRef = useRef(false);
+  // Die Leiste bleibt ruhig stehen (kein Ein- und Ausfahren); nur der Hintergrund kommt beim Scrollen dazu.
   useMotionValueEvent(scrollY, "change", (y) => {
-    if (y < 0) return;
-    const nextSolid = y > 24;
-    setSolid((s) => (s === nextSolid ? s : nextSolid));
-    if (open || y < 120) {
-      anchor.current = y;
-      if (hiddenRef.current) {
-        hiddenRef.current = false;
-        setHidden(false);
-      }
-      return;
-    }
-    const delta = y - anchor.current;
-    if (hiddenRef.current ? delta < -32 : delta > 32) {
-      hiddenRef.current = !hiddenRef.current;
-      setHidden(hiddenRef.current);
-      anchor.current = y;
-    } else if (hiddenRef.current ? delta > 0 : delta < 0) {
-      anchor.current = y; // Richtung gehalten: Bezugspunkt nachziehen
-    }
+    const next = y > 8;
+    setSolid((s) => (s === next ? s : next));
   });
 
   return (
     <>
-      <motion.header
-        className={`ease-soft sticky top-0 z-50 border-b transition-[background-color,border-color] duration-500 ${
-          solid || open ? "bg-cream/[0.97] border-line/80 lg:bg-cream/85 lg:backdrop-blur-md" : "border-transparent"
+      <header
+        className={`sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+          solid || open ? "bg-cream border-line/80 lg:bg-cream/90 lg:backdrop-blur-md" : "border-transparent"
         }`}
-        initial={false}
-        animate={{ y: hidden ? "-100%" : "0%" }}
-        transition={{ duration: 0.35, ease: EASE }}
-        style={{ willChange: "transform" }}
       >
         <nav aria-label="Hauptnavigation" className="container-page flex h-16 items-center justify-between gap-4">
           <a
@@ -110,24 +86,25 @@ export function Nav({ withNews = false }: { withNews?: boolean }) {
               aria-controls="mobile-menu"
               aria-label={open ? "Menü schließen" : "Menü öffnen"}
               onClick={() => setOpen((v) => !v)}
-              className="hover:bg-cream flex size-10 items-center justify-center rounded-md transition-colors lg:hidden"
+              className="hover:bg-cream flex size-11 items-center justify-center rounded-md transition-colors lg:hidden"
             >
+              {/* Zwei Linien, nur transform: läuft auf der Grafikkarte, ohne Layout-Neuberechnung */}
               <span className="relative block h-3 w-5" aria-hidden>
-                <motion.span
-                  className="bg-ink absolute left-0 h-[1.5px] w-full rounded-full"
-                  animate={open ? { top: "50%", rotate: 45, y: "-50%" } : { top: "0%", rotate: 0, y: "0%" }}
-                  transition={{ duration: 0.35, ease: EASE }}
+                <span
+                  className={`bg-ink absolute top-1/2 left-0 h-[1.5px] w-full rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    open ? "-translate-y-1/2 rotate-45" : "-translate-y-[6px]"
+                  }`}
                 />
-                <motion.span
-                  className="bg-ink absolute left-0 h-[1.5px] w-full rounded-full"
-                  animate={open ? { top: "50%", rotate: -45, y: "-50%" } : { top: "100%", rotate: 0, y: "-100%" }}
-                  transition={{ duration: 0.35, ease: EASE }}
+                <span
+                  className={`bg-ink absolute top-1/2 left-0 h-[1.5px] w-full rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    open ? "-translate-y-1/2 -rotate-45" : "translate-y-[4.5px]"
+                  }`}
                 />
               </span>
             </button>
           </div>
         </nav>
-      </motion.header>
+      </header>
 
       <MobileMenu open={open} onClose={() => setOpen(false)} links={links} active={active} />
     </>
@@ -147,13 +124,13 @@ function MobileMenu({
 }) {
   const panel = useRef<HTMLDivElement>(null);
 
-  // Scroll sperren, Escape schließt, Fokus bleibt im Menü
+  // Scroll sperren (ohne Sprung), Escape schließt, Fokus bleibt im Menü
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    const first = panel.current?.querySelector<HTMLElement>("a,button");
-    first?.focus({ preventScroll: true });
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    panel.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -172,11 +149,22 @@ function MobileMenu({
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
-      document.documentElement.style.overflow = prevOverflow;
+      html.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
   }, [open, onClose]);
+
+  // Erst Menü schließen, dann sanft scrollen: sonst kämpfen Animation und Scroll gegeneinander.
+  const goTo = (href: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    onClose();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", href);
+    }, 200);
+  };
 
   return (
     <AnimatePresence>
@@ -188,25 +176,23 @@ function MobileMenu({
           aria-modal="true"
           aria-label="Menü"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.25, delay: 0.1 } }}
-          transition={{ duration: 0.3 }}
-          className="bg-cream/95 fixed inset-0 z-40 flex flex-col px-6 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+          animate={{ opacity: 1, transition: { duration: 0.2 } }}
+          exit={{ opacity: 0, transition: { duration: 0.18 } }}
+          className="bg-cream fixed inset-0 z-40 flex flex-col overscroll-contain px-6 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:hidden"
         >
           <nav aria-label="Abschnitte" className="flex-1">
             <ul className="flex flex-col">
               {links.map((l, i) => (
                 <motion.li
                   key={l.href}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
-                  transition={{ duration: 0.5, ease: EASE, delay: 0.05 + i * 0.05 }}
+                  transition={{ duration: 0.35, ease: EASE, delay: 0.03 + i * 0.035 }}
                   className="border-line border-b"
                 >
                   <a
                     href={l.href}
-                    onClick={onClose}
+                    onClick={goTo(l.href)}
                     aria-current={active === l.href ? "true" : undefined}
                     className="flex items-baseline justify-between py-4 font-serif text-[2.5rem] leading-none"
                   >
@@ -221,13 +207,12 @@ function MobileMenu({
           </nav>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
+            transition={{ duration: 0.35, ease: EASE, delay: 0.15 }}
             className="flex flex-col gap-3"
           >
-            <a href="#termin" onClick={onClose} className="btn btn-primary w-full">
+            <a href="#termin" onClick={goTo("#termin")} className="btn btn-primary w-full">
               Termin buchen
             </a>
             <PhoneLink className="btn btn-ghost w-full">
