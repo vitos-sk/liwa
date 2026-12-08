@@ -5,20 +5,18 @@ import { SALON } from "@/lib/site";
 
 export function Reviews({ index = "03" }: { index?: string }) {
   return (
-    <section id="bewertungen" className="bg-espresso text-paper overflow-hidden py-24 sm:py-32">
+    <section id="bewertungen" className="section bg-blush scroll-mt-20 overflow-hidden">
       <div className="container-page">
-        <SectionHead index={index} label="Stimmen" dark>
-          <span className="[&_em]:text-gold-light">
-            „Bester Friseur <em>in Zähringen.“</em>
-          </span>
+        <SectionHead index={index} label="Stimmen">
+          Was unsere <em>Gäste</em> sagen
         </SectionHead>
 
         <Reveal delay={0.1} className="mt-12 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-          <a href={SALON.mapsUrl} target="_blank" rel="noopener" className="group flex items-end gap-4">
-            <span className="text-gold-light font-serif text-[5rem] leading-[0.8]">
+          <a href={SALON.mapsUrl} target="_blank" rel="noopener" className="group flex w-fit items-end gap-4">
+            <span className="text-rose font-serif text-[5rem] leading-[0.8]">
               {SALON.rating.value.toLocaleString("de-DE")}
             </span>
-            <span className="text-paper/60 group-hover:text-paper pb-1 text-[0.875rem] transition-colors">
+            <span className="text-muted group-hover:text-ink pb-1 text-[0.875rem] transition-colors">
               <span className="text-gold block tracking-[0.15em]" aria-hidden>
                 ★★★★★
               </span>
@@ -28,7 +26,10 @@ export function Reviews({ index = "03" }: { index?: string }) {
           {REVIEWS.length === 0 && (
             <ul className="flex flex-wrap gap-2">
               {HIGHLIGHTS.map((h) => (
-                <li key={h} className="border-paper/15 text-paper/75 rounded-full border px-4 py-2 text-[0.875rem]">
+                <li
+                  key={h}
+                  className="border-rose/25 text-ink/80 bg-paper/50 rounded-md border px-4 py-2 text-[0.875rem]"
+                >
                   {h}
                 </li>
               ))}

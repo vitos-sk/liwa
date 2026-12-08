@@ -5,23 +5,23 @@ import { PhoneLink } from "./phone-link";
 
 export function Footer() {
   return (
-    <footer className="text-muted overflow-hidden pt-16 pb-28 text-[0.875rem] lg:pb-10">
+    <footer className="text-muted overflow-hidden pt-8 pb-28 text-[0.875rem] lg:pb-10">
       <div className="container-page">
         <div className="border-line flex flex-col gap-6 border-t pt-8 sm:flex-row sm:justify-between">
           <p>
-            {SALON.street}, {SALON.zip} Freiburg · <PhoneLink className="hover:text-ink" />
+            {SALON.street}, {SALON.zip} Freiburg · <PhoneLink className="tap hover:text-ink" />
           </p>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Weitere Seiten">
-            <a href={SALON.instagram} target="_blank" rel="noopener" className="hover:text-ink">
+          <nav className="flex flex-wrap gap-x-6 gap-y-1" aria-label="Weitere Seiten">
+            <a href={SALON.instagram} target="_blank" rel="noopener" className="tap hover:text-ink">
               Instagram
             </a>
-            <Link href="/aktuelles" className="hover:text-ink">
+            <Link href="/aktuelles" className="tap hover:text-ink">
               Aktuelles
             </Link>
-            <Link href="/impressum" className="hover:text-ink">
+            <Link href="/impressum" className="tap hover:text-ink">
               Impressum
             </Link>
-            <Link href="/datenschutz" className="hover:text-ink">
+            <Link href="/datenschutz" className="tap hover:text-ink">
               Datenschutz
             </Link>
           </nav>

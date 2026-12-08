@@ -6,7 +6,7 @@ import { PhoneLink } from "@/components/phone-link";
 
 export function Visit({ index = "04" }: { index?: string }) {
   return (
-    <section id="anfahrt" className="scroll-mt-20 py-24 sm:py-32">
+    <section id="anfahrt" className="section scroll-mt-20">
       <div className="container-page">
         <SectionHead index={index} label="Besuch">
           Mitten in <em>Zähringen</em>
@@ -39,14 +39,9 @@ export function Visit({ index = "04" }: { index?: string }) {
           </div>
           <div>
             <p className="eyebrow">Kontakt</p>
-            <PhoneLink className="text-lead hover:text-gold-deep mt-3 block w-fit" />
-            <p className="text-muted mt-1 text-[0.8125rem]">Tippen zum Kopieren</p>
-            <a
-              href={SALON.instagram}
-              target="_blank"
-              rel="noopener"
-              className="text-lead hover:text-gold-deep mt-3 block w-fit"
-            >
+            <PhoneLink className="tap text-lead hover:text-rose mt-1" />
+            <p className="text-muted -mt-1 mb-2 text-[0.8125rem]">Tippen zum Kopieren</p>
+            <a href={SALON.instagram} target="_blank" rel="noopener" className="tap text-lead hover:text-rose">
               {SALON.instagramHandle}
             </a>
           </div>

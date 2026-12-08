@@ -68,7 +68,7 @@ export function Toaster() {
             onPointerLeave={() => (paused.current = false)}
             onFocus={() => (paused.current = true)}
             onBlur={() => (paused.current = false)}
-            className="bg-espresso text-paper pointer-events-auto mb-20 flex w-full max-w-[24rem] items-center gap-3 rounded-2xl py-3 pr-2 pl-4 shadow-[0_24px_60px_-20px_rgba(28,23,20,0.6)] lg:mb-0"
+            className="bg-espresso text-paper pointer-events-auto mb-20 flex w-full max-w-[24rem] items-center gap-3 rounded-lg py-3 pr-2 pl-4 shadow-[0_24px_60px_-20px_rgba(28,23,20,0.6)] lg:mb-0"
           >
             <span className="bg-gold/20 text-gold-light flex size-8 shrink-0 items-center justify-center rounded-full">
               <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
@@ -92,7 +92,7 @@ export function Toaster() {
             {t.action && (
               <a
                 href={t.action.href}
-                className="bg-gold text-espresso hover:bg-gold-light shrink-0 rounded-full px-4 py-2 text-[0.875rem] font-medium transition-colors"
+                className="bg-paper text-ink hover:bg-blush shrink-0 rounded-md px-4 py-2 text-[0.875rem] font-medium transition-colors"
               >
                 {t.action.label}
               </a>
@@ -101,7 +101,7 @@ export function Toaster() {
               type="button"
               onClick={() => dismiss(t.id)}
               aria-label="Meldung schließen"
-              className="text-paper/50 hover:text-paper flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+              className="text-paper/50 hover:text-paper flex size-9 shrink-0 items-center justify-center rounded-md transition-colors"
             >
               <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
                 <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />

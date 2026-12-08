@@ -90,7 +90,7 @@ export default function AdminPage() {
             </section>
 
             <section aria-labelledby="add-title">
-              <details className="bg-paper group rounded-2xl">
+              <details className="bg-paper group rounded-lg">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
                   <span>
                     <span id="add-title" className="font-serif text-[1.5rem]">
@@ -101,7 +101,7 @@ export default function AdminPage() {
                     </span>
                   </span>
                   <span
-                    className="bg-cream flex size-9 shrink-0 items-center justify-center rounded-full text-[1.25rem] transition-transform group-open:rotate-45"
+                    className="bg-cream flex size-9 shrink-0 items-center justify-center rounded-md text-[1.25rem] transition-transform group-open:rotate-45"
                     aria-hidden
                   >
                     +
@@ -156,7 +156,7 @@ export default function AdminPage() {
                 Kommende Termine
               </h2>
               {byDay.size === 0 && (
-                <p className="bg-paper text-muted mt-6 rounded-2xl p-6">
+                <p className="bg-paper text-muted mt-6 rounded-lg p-6">
                   Noch keine Termine in den nächsten {DAYS_AHEAD} Tagen.
                 </p>
               )}
@@ -169,7 +169,7 @@ export default function AdminPage() {
                         · {list.filter((b) => b.status !== "cancelled").length}
                       </span>
                     </h3>
-                    <ul className="bg-paper mt-3 overflow-hidden rounded-2xl">
+                    <ul className="bg-paper mt-3 overflow-hidden rounded-lg">
                       {list.map((b) => (
                         <BookingItem key={b.id} b={b} />
                       ))}
@@ -190,7 +190,7 @@ export default function AdminPage() {
               <AdminForm
                 action={addClosureAction}
                 resetOnSuccess
-                className="bg-paper mt-6 grid gap-3 rounded-2xl p-5 sm:grid-cols-[1fr_1fr_1.5fr_auto] sm:items-end"
+                className="bg-paper mt-6 grid gap-3 rounded-lg p-5 sm:grid-cols-[1fr_1fr_1.5fr_auto] sm:items-end"
               >
                 <label className={labelCls}>
                   Von
@@ -208,7 +208,7 @@ export default function AdminPage() {
               </AdminForm>
 
               {(closures as ClosureRow[] | null)?.length ? (
-                <ul className="bg-paper mt-4 overflow-hidden rounded-2xl">
+                <ul className="bg-paper mt-4 overflow-hidden rounded-lg">
                   {(closures as ClosureRow[]).map((c) => {
                     const s = toBerlin(new Date(c.starts_at)).date;
                     const e = addDays(toBerlin(new Date(c.ends_at)).date, -1);
@@ -225,7 +225,7 @@ export default function AdminPage() {
                         </div>
                         <AdminForm action={deleteClosureAction}>
                           <input type="hidden" name="id" value={c.id} />
-                          <Submit className="text-muted hover:bg-cream hover:text-ink rounded-full px-3 py-2 text-[0.8125rem]">
+                          <Submit className="text-muted hover:bg-cream hover:text-ink rounded-md px-3 py-2 text-[0.8125rem]">
                             Entfernen
                           </Submit>
                         </AdminForm>
@@ -244,7 +244,7 @@ export default function AdminPage() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-paper rounded-2xl px-4 py-4 sm:px-5">
+    <div className="bg-paper rounded-lg px-4 py-4 sm:px-5">
       <dt className="text-muted text-[0.8125rem]">{label}</dt>
       <dd className="mt-1 font-serif text-[2.25rem] leading-none tabular-nums">{value}</dd>
     </div>
@@ -268,12 +268,12 @@ function BookingItem({ b }: { b: BookingRow }) {
         <p className="truncate font-medium">
           {b.customer_name}
           {b.rescheduled_at && !cancelled && (
-            <span className="bg-gold/15 text-gold-deep ml-2 rounded-full px-2 py-0.5 text-[0.6875rem] font-normal">
+            <span className="bg-gold/15 text-gold-deep ml-2 rounded-md px-2 py-0.5 text-[0.6875rem] font-normal">
               verschoben
             </span>
           )}
           {b.note && (
-            <span className="bg-cream text-muted ml-2 rounded-full px-2 py-0.5 text-[0.6875rem] font-normal">
+            <span className="bg-cream text-muted ml-2 rounded-md px-2 py-0.5 text-[0.6875rem] font-normal">
               im Salon
             </span>
           )}
@@ -295,7 +295,7 @@ function BookingItem({ b }: { b: BookingRow }) {
         confirm={cancelled ? undefined : `Termin von ${b.customer_name} stornieren?`}
       >
         <input type="hidden" name="id" value={b.id} />
-        <Submit className="text-muted hover:bg-cream hover:text-ink rounded-full px-3 py-2 text-[0.8125rem] transition-colors">
+        <Submit className="text-muted hover:bg-cream hover:text-ink rounded-md px-3 py-2 text-[0.8125rem] transition-colors">
           {cancelled ? "Wiederherstellen" : "Stornieren"}
         </Submit>
       </AdminForm>

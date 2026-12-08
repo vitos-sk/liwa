@@ -19,7 +19,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         Bitte versuchen Sie es noch einmal. Oder rufen Sie uns einfach an, wir helfen gern.
       </p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={reset} className="btn btn-gold">
+        <button type="button" onClick={reset} className="btn btn-primary">
           Erneut versuchen
         </button>
         <PhoneLink className="btn btn-ghost" />

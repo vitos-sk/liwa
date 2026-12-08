@@ -14,7 +14,7 @@ export default function NotFound() {
         Vielleicht hat sich die Adresse geändert. Ihren Termin buchen Sie direkt auf der Startseite.
       </p>
       <div className="mt-10 flex flex-wrap justify-center gap-3">
-        <Link href="/#termin" className="btn btn-gold">
+        <Link href="/#termin" className="btn btn-primary">
           Termin buchen
         </Link>
         <PhoneLink className="btn btn-ghost" />

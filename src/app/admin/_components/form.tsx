@@ -44,7 +44,7 @@ export function AdminForm({
     >
       {children}
       {state && !state.ok && (
-        <p role="alert" className="col-span-full mt-2 rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+        <p role="alert" className="col-span-full mt-2 rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
           {state.message}
         </p>
       )}
@@ -54,7 +54,7 @@ export function AdminForm({
 
 export function Submit({
   children,
-  className = "btn btn-gold btn-sm",
+  className = "btn btn-primary btn-sm",
   pendingLabel,
 }: {
   children: React.ReactNode;

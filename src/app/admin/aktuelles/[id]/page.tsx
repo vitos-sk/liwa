@@ -49,7 +49,7 @@ export default function EditPostPage({ params, searchParams }: PageProps<"/admin
               {post ? "Beitrag bearbeiten" : "Neuer Beitrag"}
             </h1>
             {neu && (
-              <p className="bg-gold/15 text-gold-deep mt-4 inline-block rounded-full px-3 py-1 text-[0.875rem]">
+              <p className="bg-gold/15 text-gold-deep mt-4 inline-block rounded-md px-3 py-1 text-[0.875rem]">
                 Gespeichert ✓
               </p>
             )}
@@ -93,14 +93,14 @@ export default function EditPostPage({ params, searchParams }: PageProps<"/admin
               <fieldset>
                 <legend className={labelCls}>Bild</legend>
                 <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  <label className="bg-paper text-muted flex aspect-square cursor-pointer items-center justify-center rounded-xl text-[0.8125rem] has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-gold)]">
+                  <label className="bg-paper text-muted flex aspect-square cursor-pointer items-center justify-center rounded-md text-[0.8125rem] has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-gold)]">
                     <input type="radio" name="cover" value="" defaultChecked={!post?.cover} className="sr-only" />
                     Kein Bild
                   </label>
                   {PHOTO_LIBRARY.map((p) => (
                     <label
                       key={p.src}
-                      className="relative aspect-square cursor-pointer overflow-hidden rounded-xl has-[:checked]:shadow-[0_0_0_3px_var(--color-gold)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-gold-deep)]"
+                      className="relative aspect-square cursor-pointer overflow-hidden rounded-md has-[:checked]:shadow-[0_0_0_3px_var(--color-gold)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--color-gold-deep)]"
                     >
                       <input
                         type="radio"
@@ -129,7 +129,7 @@ export default function EditPostPage({ params, searchParams }: PageProps<"/admin
                 </label>
               </details>
 
-              <div className="bg-paper sticky bottom-3 flex flex-wrap items-center gap-4 rounded-2xl p-4 shadow-[0_12px_40px_-20px_rgba(42,34,28,0.35)]">
+              <div className="bg-paper sticky bottom-3 flex flex-wrap items-center gap-4 rounded-lg p-4 shadow-[0_12px_40px_-20px_rgba(42,34,28,0.35)]">
                 <label className="flex cursor-pointer items-center gap-2.5 text-[0.9375rem] select-none">
                   <input
                     type="checkbox"
@@ -149,7 +149,7 @@ export default function EditPostPage({ params, searchParams }: PageProps<"/admin
                     Ansehen ↗
                   </Link>
                 )}
-                <Submit className="btn btn-gold btn-sm" pendingLabel="Speichert …">
+                <Submit className="btn btn-primary btn-sm" pendingLabel="Speichert …">
                   Speichern
                 </Submit>
               </div>

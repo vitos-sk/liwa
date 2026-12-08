@@ -41,7 +41,7 @@ export const Field = forwardRef<HTMLInputElement, Props>(function Field(
           placeholder=" "
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`peer h-14 w-full rounded-xl px-4 pt-4 pr-11 text-[1rem] transition-[box-shadow,background-color] duration-200 outline-none ${
+          className={`peer h-14 w-full rounded-md px-4 pt-4 pr-11 text-[1rem] transition-[box-shadow,background-color] duration-200 outline-none ${
             error
               ? "bg-[#fbf1ef] shadow-[inset_0_0_0_1.5px_#b4483a]"
               : "bg-cream focus:bg-paper hover:bg-sand/60 focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"

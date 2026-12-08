@@ -25,9 +25,9 @@ async function Inner({ children }: { children: (staff: Staff) => Promise<React.R
 function Skeleton() {
   return (
     <div className="flex flex-col gap-4 pt-4" aria-busy="true" aria-label="Lädt">
-      <div className="bg-paper h-12 w-56 animate-pulse rounded-xl" />
-      <div className="bg-paper h-40 animate-pulse rounded-2xl" />
-      <div className="bg-paper h-40 animate-pulse rounded-2xl" />
+      <div className="bg-paper h-12 w-56 animate-pulse rounded-md" />
+      <div className="bg-paper h-40 animate-pulse rounded-lg" />
+      <div className="bg-paper h-40 animate-pulse rounded-lg" />
     </div>
   );
 }

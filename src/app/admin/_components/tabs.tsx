@@ -19,18 +19,18 @@ export function AdminTabs() {
 
   return (
     <nav aria-label="Verwaltung" className="container-page">
-      <ul className="bg-paper/70 -mx-1 flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-full p-1 [&::-webkit-scrollbar]:hidden">
+      <ul className="bg-paper/70 -mx-1 flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-md p-1 [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => (
           <li key={t.href} className="shrink-0">
             <Link
               href={t.href}
               aria-current={active === t.href ? "page" : undefined}
-              className={`relative block rounded-full px-4 py-2 text-[0.9375rem] transition-colors ${active === t.href ? "text-paper" : "text-muted hover:text-ink"}`}
+              className={`relative block rounded-md px-4 py-2 text-[0.9375rem] transition-colors ${active === t.href ? "text-paper" : "text-muted hover:text-ink"}`}
             >
               {active === t.href && (
                 <motion.span
                   layoutId="admin-tab"
-                  className="bg-ink absolute inset-0 rounded-full"
+                  className="bg-ink absolute inset-0 rounded-md"
                   transition={{ type: "spring", stiffness: 450, damping: 38 }}
                 />
               )}

@@ -31,7 +31,7 @@ export default function ServicesPage() {
                       const o = byId.get(s.id);
                       const bookable = o?.bookable ?? s.bookable;
                       return (
-                        <li key={s.id} className={`bg-paper rounded-2xl p-4 sm:p-5 ${o?.hidden ? "opacity-60" : ""}`}>
+                        <li key={s.id} className={`bg-paper rounded-lg p-4 sm:p-5 ${o?.hidden ? "opacity-60" : ""}`}>
                           <AdminForm
                             action={saveServiceAction}
                             className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]"
@@ -41,7 +41,7 @@ export default function ServicesPage() {
                               <p className="font-medium">
                                 {s.name}
                                 {o && (
-                                  <span className="bg-gold/15 text-gold-deep ml-2 rounded-full px-2 py-0.5 text-[0.6875rem]">
+                                  <span className="bg-gold/15 text-gold-deep ml-2 rounded-md px-2 py-0.5 text-[0.6875rem]">
                                     angepasst
                                   </span>
                                 )}

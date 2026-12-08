@@ -6,7 +6,7 @@ import { PriceRow } from "./price-row";
 /** Leistungen und Preise in einem: eine Liste statt zwei Abschnitte. */
 export function Prices({ groups }: { groups: ServiceGroup[] }) {
   return (
-    <section id="leistungen" className="scroll-mt-20 py-24 sm:py-32">
+    <section id="leistungen" className="section scroll-mt-20">
       <div className="container-page grid gap-16 lg:grid-cols-[1fr_1.25fr] lg:gap-24">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHead index="02" label="Leistungen">
@@ -16,7 +16,7 @@ export function Prices({ groups }: { groups: ServiceGroup[] }) {
             <p className="text-muted mt-6 max-w-[22rem]">
               Der Preis richtet sich nach Länge und Aufwand. Wir nennen ihn immer, bevor wir anfangen.
             </p>
-            <a href="#termin" className="btn btn-gold mt-8 hidden lg:inline-flex">
+            <a href="#termin" className="btn btn-primary mt-8 hidden lg:inline-flex">
               Termin buchen
             </a>
           </Reveal>

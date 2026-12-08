@@ -75,16 +75,16 @@ export function DateStrip({ days, value, onChange }: Props) {
               aria-label={d.open ? formatLongDate(d.date) : `${formatLongDate(d.date)}, geschlossen`}
               disabled={!d.open}
               onClick={() => onChange(d.date)}
-              className="group disabled:text-muted/35 relative flex w-[3.25rem] shrink-0 snap-start flex-col items-center rounded-2xl py-2.5 transition-colors disabled:cursor-not-allowed"
+              className="group disabled:text-muted/35 relative flex w-[3.25rem] shrink-0 snap-start flex-col items-center rounded-lg py-2.5 transition-colors disabled:cursor-not-allowed"
             >
               {active ? (
                 <motion.span
                   layoutId="date-pill"
-                  className="bg-ink absolute inset-0 rounded-2xl"
+                  className="bg-ink absolute inset-0 rounded-lg"
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               ) : (
-                <span className="group-enabled:group-hover:bg-cream absolute inset-0 rounded-2xl transition-colors" />
+                <span className="group-enabled:group-hover:bg-cream absolute inset-0 rounded-lg transition-colors" />
               )}
               <span className={`relative text-[0.75rem] ${active ? "text-paper/70" : "text-muted"}`}>
                 {WEEKDAYS_SHORT[d.weekday]}
@@ -107,7 +107,7 @@ function Arrow({ dir, onClick }: { dir: 1 | -1; onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={dir === 1 ? "Spätere Tage" : "Frühere Tage"}
-      className="text-muted hover:bg-cream hover:text-ink flex size-8 items-center justify-center rounded-full transition-colors"
+      className="text-muted hover:bg-cream hover:text-ink flex size-8 items-center justify-center rounded-md transition-colors"
     >
       <svg viewBox="0 0 16 16" className={`size-4 ${dir === -1 ? "rotate-180" : ""}`} aria-hidden>
         <path

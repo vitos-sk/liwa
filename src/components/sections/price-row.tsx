@@ -10,11 +10,11 @@ const ROW = "group relative flex w-full items-baseline justify-between gap-6 py-
 export function PriceRow({ service: s }: { service: Service }) {
   const content = (
     <>
-      <span className="ease-soft font-serif text-[1.75rem] leading-tight transition-transform duration-500 group-hover:translate-x-2 group-focus-visible:translate-x-2">
+      <span className="ease-soft min-w-0 font-serif text-[1.75rem] leading-tight transition-transform duration-500 group-hover:translate-x-2 group-focus-visible:translate-x-2">
         {s.name}
       </span>
       <span className="flex shrink-0 items-baseline gap-3">
-        <span className="text-gold-deep translate-x-2 text-[0.8125rem] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+        <span className="text-rose hidden translate-x-2 text-[0.8125rem] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 sm:inline">
           {s.bookable ? "Buchen →" : "Anfragen →"}
         </span>
         <span className="text-muted group-hover:text-ink tabular-nums transition-colors duration-300">

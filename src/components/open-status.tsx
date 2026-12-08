@@ -20,7 +20,7 @@ export function OpenStatus({ plain = false }: { plain?: boolean }) {
 
   return (
     <span
-      className={`text-ink inline-flex h-7 items-center gap-2 rounded-full text-[0.8125rem] font-medium ${plain ? "" : "bg-cream px-3"}`}
+      className={`text-ink inline-flex h-7 items-center gap-2 rounded-md text-[0.8125rem] font-medium ${plain ? "" : "bg-cream px-3"}`}
     >
       <span className="relative flex size-2">
         {s.open && (

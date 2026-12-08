@@ -17,6 +17,10 @@
   --color-gold-light: #d8bc8a;
   --color-gold-deep: #8e6a3a;
   --color-espresso: #1c1714;
+  /* Weiblicher Akzent: Puder und Rosé-Bronze, sparsam zum Gold */
+  --color-blush: #f4e8e2;
+  --color-blush-deep: #ead6cc;
+  --color-rose: #a86e5e;
 
   --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
@@ -34,7 +38,7 @@
   --text-display: clamp(4.5rem, 1.5rem + 7.5vw, 8.75rem);
   --text-display--line-height: 0.86;
 
-  --radius-card: 1.5rem;
+  --radius-card: 0.75rem;
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee 60s linear infinite;
@@ -43,6 +47,11 @@
       transform: translateX(-50%);
     }
   }
+}
+
+/* Bogen: Zitat des runden Medaillons, weich und klar */
+@utility arch {
+  border-radius: 999px 999px var(--radius-card) var(--radius-card);
 }
 
 @layer base {
@@ -68,7 +77,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   ::selection {
-    @apply bg-gold-light text-ink;
+    @apply bg-blush-deep text-ink;
   }
   :focus-visible {
     outline: 2px solid var(--color-gold-deep);
@@ -82,7 +91,7 @@
   }
   h1 em,
   h2 em {
-    @apply text-gold-deep italic;
+    @apply text-rose italic;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -103,19 +112,29 @@
     @apply mx-auto w-full max-w-[76rem] px-4 sm:px-8;
   }
 
+  /* Ein Abschnittsrhythmus für alle Bildschirme */
+  .section {
+    @apply py-16 sm:py-24 lg:py-28;
+  }
+
+  /* Textlinks mit bequemer Trefferfläche (min. 44 px hoch), ohne das Layout zu verschieben */
+  .tap {
+    @apply -my-2.5 inline-flex min-h-11 items-center py-2.5;
+  }
+
   .eyebrow {
     @apply text-caption text-muted font-sans font-medium tracking-[0.16em] uppercase;
   }
 
   /* Buttons: Pillen, eine Höhe, klare Zustände */
   .btn {
-    @apply text-body ease-soft inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-300 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    @apply text-body ease-soft inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-6 font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-300 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
-  .btn-gold {
-    @apply bg-gold text-espresso hover:bg-gold-light shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_8px_24px_-12px_rgba(142,106,58,0.6)];
+  .btn-primary {
+    @apply bg-ink text-paper hover:bg-rose tracking-[0.01em];
   }
   .btn-ghost {
-    @apply border-ink/15 text-ink hover:border-ink/40 hover:bg-paper border;
+    @apply border-ink/20 text-ink hover:border-ink hover:bg-paper border;
   }
   .btn-sm {
     @apply min-h-10 px-5 text-[0.9375rem];
@@ -123,11 +142,11 @@
 
   /* Für Tastatur: erster Tab springt direkt zum Inhalt */
   .skip-link {
-    @apply bg-ink text-paper fixed top-3 left-3 z-[95] -translate-y-24 rounded-full px-5 py-3 text-[0.9375rem] font-medium transition-transform focus-visible:translate-y-0;
+    @apply bg-ink text-paper fixed top-3 left-3 z-[95] -translate-y-24 rounded-md px-5 py-3 text-[0.9375rem] font-medium transition-transform focus-visible:translate-y-0;
   }
 
   .link-arrow {
-    @apply text-ink decoration-gold/50 hover:decoration-gold inline-flex items-center gap-2 font-medium underline decoration-1 underline-offset-[6px] transition-colors duration-300;
+    @apply text-ink decoration-gold/50 hover:decoration-gold inline-flex min-h-11 items-center gap-2 font-medium underline decoration-1 underline-offset-[6px] transition-colors duration-300;
   }
 
   /* Bild-Platzhalter, bis echte Fotos vom Salon da sind */

@@ -118,8 +118,13 @@ export function BookingWidget({ services }: { services: BookingServices }) {
   const onPointerLeave = () => hoverTimer.current && clearTimeout(hoverTimer.current);
 
   return (
-    <div ref={scope} className="min-w-0 rounded-[2rem]" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-      <div className="bg-paper relative overflow-hidden rounded-[2rem] shadow-[0_1px_2px_rgba(42,34,28,0.04),0_32px_80px_-32px_rgba(42,34,28,0.28)]">
+    <div
+      ref={scope}
+      className="min-w-0 rounded-[var(--radius-card)]"
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+    >
+      <div className="bg-paper ring-blush-deep/70 relative overflow-hidden rounded-[var(--radius-card)] shadow-[0_1px_2px_rgba(42,34,28,0.04),0_40px_80px_-36px_rgba(122,74,60,0.35)] ring-1">
         <AutoHeight>
           <AnimatePresence mode="wait" initial={false}>
             {open ? (
@@ -170,14 +175,14 @@ function Teaser({ onOpen }: { onOpen: () => void }) {
         </span>
         <span className="mt-1 flex items-baseline gap-2">
           {next === undefined ? (
-            <span className="bg-cream block h-[3.5rem] w-40 animate-pulse rounded-xl" aria-hidden />
+            <span className="bg-cream block h-[3.5rem] w-40 animate-pulse rounded-md" aria-hidden />
           ) : next ? (
             <motion.span
               key={`${next.date}-${next.time}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE }}
-              className="text-gold-deep font-serif text-[3.75rem] leading-[0.95] tabular-nums"
+              className="text-rose font-serif text-[3.75rem] leading-[0.95] tabular-nums"
             >
               {next.time}
               <span className="text-muted ml-2 font-sans text-[1rem]">Uhr</span>
@@ -187,7 +192,7 @@ function Teaser({ onOpen }: { onOpen: () => void }) {
           )}
         </span>
 
-        <span className="btn btn-gold mt-6 w-full">
+        <span className="btn btn-primary mt-6 w-full">
           Termin wählen
           <svg
             viewBox="0 0 16 16"
@@ -414,7 +419,7 @@ function BookingFlow({
                       type="button"
                       onClick={onCollapse}
                       aria-label="Termin-Auswahl zuklappen"
-                      className="text-muted hover:bg-cream hover:text-ink -mr-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors"
+                      className="text-muted hover:bg-cream hover:text-ink -mr-2 flex size-10 shrink-0 items-center justify-center rounded-md transition-colors"
                     >
                       <Chevron className="-rotate-90" />
                     </button>
@@ -489,7 +494,7 @@ function BookingFlow({
                             {Array.from({ length: 8 }, (_, i) => (
                               <span
                                 key={i}
-                                className="bg-cream h-11 animate-pulse rounded-xl"
+                                className="bg-cream h-11 animate-pulse rounded-md"
                                 style={{ animationDelay: `${i * 60}ms` }}
                               />
                             ))}
@@ -548,7 +553,7 @@ function BookingFlow({
                   </div>
 
                   {state.status === "error" && state.slotTaken && (
-                    <p role="alert" className="mt-4 rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+                    <p role="alert" className="mt-4 rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
                       {state.message}
                     </p>
                   )}
@@ -566,7 +571,7 @@ function BookingFlow({
                     headingRef={headingRef}
                   />
 
-                  <dl className="bg-cream divide-line/70 mt-6 divide-y rounded-2xl px-4 text-[0.9375rem]">
+                  <dl className="bg-cream divide-line/70 mt-6 divide-y rounded-lg px-4 text-[0.9375rem]">
                     <SummaryRow
                       label={service.name}
                       value={`${formatPrice(service)}`}
@@ -641,7 +646,7 @@ function BookingFlow({
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0 }}
-                          className="rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]"
+                          className="rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]"
                         >
                           {generalError.message} <PhoneLink className="font-medium underline underline-offset-2" />
                         </motion.p>
@@ -651,7 +656,7 @@ function BookingFlow({
                     <motion.button
                       whileTap={{ scale: 0.98 }}
                       type="submit"
-                      className="btn btn-gold mt-2 w-full"
+                      className="btn btn-primary mt-2 w-full"
                       disabled={pending}
                       aria-busy={pending}
                     >
@@ -724,7 +729,7 @@ function Waitlist({
       <motion.div
         {...FADE}
         role="status"
-        className="bg-cream mt-4 flex items-start gap-3 rounded-2xl px-5 py-4 text-[0.9375rem]"
+        className="bg-cream mt-4 flex items-start gap-3 rounded-lg px-5 py-4 text-[0.9375rem]"
       >
         <span className="text-gold-deep mt-0.5" aria-hidden>
           ✓
@@ -750,7 +755,7 @@ function Waitlist({
         action(fd);
       }}
       noValidate
-      className={`mt-4 rounded-2xl ${prominent ? "border-line border p-4" : "bg-cream/60 p-4"}`}
+      className={`mt-4 rounded-lg ${prominent ? "border-line border p-4" : "bg-cream/60 p-4"}`}
     >
       <p className="text-[0.9375rem] font-medium">Warteliste für {formatShortDate(date)}</p>
       <p className="text-muted mt-1 text-[0.8125rem]">
@@ -811,7 +816,7 @@ function ServiceRow({
       <button
         type="button"
         onClick={() => onSelect(s)}
-        className="group hover:bg-cream active:bg-sand focus-visible:bg-cream flex w-full items-center justify-between gap-4 rounded-2xl px-3 py-3 text-left transition-colors duration-200"
+        className="group hover:bg-cream active:bg-sand focus-visible:bg-cream flex w-full items-center justify-between gap-4 rounded-lg px-3 py-3 text-left transition-colors duration-200"
       >
         <span className="min-w-0">
           <span className="flex items-center gap-2 font-medium">
@@ -864,14 +869,14 @@ export function TimeGrid({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, ease: EASE, delay: Math.min(i * 0.015, 0.25) }}
                   whileTap={{ scale: 0.94 }}
-                  className={`relative h-11 rounded-xl text-[0.9375rem] tabular-nums transition-colors duration-200 ${
+                  className={`relative h-11 rounded-md text-[0.9375rem] tabular-nums transition-colors duration-200 ${
                     active ? "text-paper" : "bg-cream hover:bg-sand"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="time-pill"
-                      className="bg-ink absolute inset-0 rounded-xl"
+                      className="bg-ink absolute inset-0 rounded-md"
                       transition={{ type: "spring", stiffness: 500, damping: 40 }}
                     />
                   )}
@@ -905,7 +910,7 @@ function Header({
         type="button"
         onClick={onBack}
         aria-label="Zurück"
-        className="text-muted hover:bg-cream hover:text-ink -ml-2 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors"
+        className="text-muted hover:bg-cream hover:text-ink -ml-2 flex size-10 shrink-0 items-center justify-center rounded-md transition-colors"
       >
         <Chevron className="rotate-180" />
       </button>
@@ -957,7 +962,7 @@ function SummaryRow({
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <div className="bg-cream text-muted rounded-2xl px-5 py-4 text-[0.9375rem]">{children}</div>;
+  return <div className="bg-cream text-muted rounded-lg px-5 py-4 text-[0.9375rem]">{children}</div>;
 }
 
 function NextFreeDay({
@@ -1026,7 +1031,7 @@ function Done({
         Ihr Termin ist eingetragen.{booking.token ? " Die Bestätigung ist per E-Mail unterwegs." : ""}
       </p>
 
-      <div className="bg-cream mt-6 rounded-2xl px-5 py-4 text-left">
+      <div className="bg-cream mt-6 rounded-lg px-5 py-4 text-left">
         <p className="font-medium">{booking.serviceName}</p>
         <p className="text-muted text-[0.9375rem] tabular-nums">
           {formatLongDate(booking.date)} · {booking.time} – {endTime(booking.time, booking.durationMin)} Uhr
@@ -1094,9 +1099,7 @@ export function Chevron({ className = "" }: { className?: string }) {
 }
 
 export function Spinner() {
-  return (
-    <span className="border-espresso/25 border-t-espresso size-4 animate-spin rounded-full border-2" aria-hidden />
-  );
+  return <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />;
 }
 
 export function CalendarIcon() {

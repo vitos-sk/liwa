@@ -29,23 +29,23 @@ export default function PostsPage() {
               title="Aktuelles"
               sub="Neuigkeiten, Angebote, Urlaubszeiten. Veröffentlichte Beiträge erscheinen auf der Startseite (die neuesten drei) und unter /aktuelles."
               aside={
-                <Link href="/admin/aktuelles/neu" className="btn btn-gold btn-sm">
+                <Link href="/admin/aktuelles/neu" className="btn btn-primary btn-sm">
                   + Neuer Beitrag
                 </Link>
               }
             />
             {rows.length === 0 ? (
-              <div className="bg-paper mt-10 rounded-2xl p-8 text-center">
+              <div className="bg-paper mt-10 rounded-lg p-8 text-center">
                 <p className="font-serif text-[1.5rem]">Noch keine Beiträge</p>
                 <p className="text-muted mt-2">
                   Zum Beispiel: „Neu bei uns: Balayage-Spezialistin“ oder „Weihnachtsöffnungszeiten“.
                 </p>
-                <Link href="/admin/aktuelles/neu" className="btn btn-gold btn-sm mt-6">
+                <Link href="/admin/aktuelles/neu" className="btn btn-primary btn-sm mt-6">
                   Ersten Beitrag schreiben
                 </Link>
               </div>
             ) : (
-              <ul className="bg-paper mt-10 overflow-hidden rounded-2xl">
+              <ul className="bg-paper mt-10 overflow-hidden rounded-lg">
                 {rows.map((p) => (
                   <li key={p.id} className="border-line border-b last:border-0">
                     <Link
@@ -62,7 +62,7 @@ export default function PostsPage() {
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] ${p.published ? "bg-emerald-50 text-emerald-800" : "bg-cream text-muted"}`}
+                        className={`shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] ${p.published ? "bg-emerald-50 text-emerald-800" : "bg-cream text-muted"}`}
                       >
                         {p.published ? "online" : "Entwurf"}
                       </span>

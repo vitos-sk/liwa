@@ -1,11 +1,11 @@
 import { IS_DRAFT } from "@/lib/site";
 
-/** Ehrlich: Solange der Salon nicht zugestimmt hat, ist dies ein Entwurf. */
+/** Ehrlich, aber leise: Solange der Salon nicht zugestimmt hat, ist dies ein Entwurf. */
 export function DraftBar() {
   if (!IS_DRAFT) return null;
   return (
-    <div className="bg-espresso text-paper/70 px-4 py-2 text-center text-[0.75rem] tracking-wide">
-      Design-Entwurf · keine offizielle Website von LIWA
+    <div className="bg-blush text-rose px-4 py-1.5 text-center text-[0.6875rem] tracking-[0.12em] uppercase">
+      Design-Entwurf
     </div>
   );
 }

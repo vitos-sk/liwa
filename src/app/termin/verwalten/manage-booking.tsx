@@ -103,7 +103,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
         text={`Ihr neuer Termin: ${formatLongDate(moveState.date)}, ${moveState.time} Uhr.`}
         demo={view.demo}
       >
-        <div className="bg-paper rounded-2xl px-5 py-4">
+        <div className="bg-paper rounded-lg px-5 py-4">
           <p className="font-medium">{view.serviceName}</p>
           <p className="text-muted tabular-nums">
             {formatLongDate(moveState.date)} · {moveState.time} – {endTime(moveState.time, view.durationMin)} Uhr
@@ -134,7 +134,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
         text="Danke, dass Sie Bescheid gegeben haben. So kann jemand anderes den Platz nutzen."
         demo={view.demo}
       >
-        <Link href="/#termin" className="btn btn-gold w-full no-underline!">
+        <Link href="/#termin" className="btn btn-primary w-full no-underline!">
           Neuen Termin buchen
         </Link>
       </Result>
@@ -177,7 +177,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
           {mode === "view" && (
             <motion.div key="view" {...PANEL} className="grid gap-3 sm:grid-cols-2">
               {view.reschedulable && (
-                <button type="button" onClick={startMove} className="btn btn-gold w-full">
+                <button type="button" onClick={startMove} className="btn btn-primary w-full">
                   Termin verschieben
                 </button>
               )}
@@ -220,13 +220,13 @@ export function ManageBooking({ view }: { view: ManagedView }) {
                 {slots.status === "loading" && (
                   <div className="grid grid-cols-4 gap-2">
                     {Array.from({ length: 8 }, (_, i) => (
-                      <span key={i} className="bg-cream h-11 animate-pulse rounded-xl" />
+                      <span key={i} className="bg-cream h-11 animate-pulse rounded-md" />
                     ))}
                   </div>
                 )}
                 {slots.status === "error" && <p className="text-muted">Freie Zeiten konnten nicht geladen werden.</p>}
                 {slots.status === "ready" && slots.list.length === 0 && (
-                  <p className="bg-cream text-muted rounded-2xl px-5 py-4">An diesem Tag ist leider alles vergeben.</p>
+                  <p className="bg-cream text-muted rounded-lg px-5 py-4">An diesem Tag ist leider alles vergeben.</p>
                 )}
                 {slots.status === "ready" && slots.list.length > 0 && (
                   <TimeGrid slots={slots.list} value={time} onPick={setTime} />
@@ -234,7 +234,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
               </div>
 
               {moveState.status === "error" && (
-                <p role="alert" className="mt-4 rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+                <p role="alert" className="mt-4 rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
                   {moveState.message}
                 </p>
               )}
@@ -244,7 +244,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
                 onClick={confirmMove}
                 disabled={!date || !time || moving}
                 aria-busy={moving}
-                className="btn btn-gold mt-6 w-full"
+                className="btn btn-primary mt-6 w-full"
               >
                 {moving ? (
                   <>
@@ -274,7 +274,7 @@ export function ManageBooking({ view }: { view: ManagedView }) {
                 {view.reschedulable ? "Lieber eine andere Zeit? Verschieben geht genauso schnell." : ""}
               </p>
               {cancelState.status === "error" && (
-                <p role="alert" className="mt-4 rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+                <p role="alert" className="mt-4 rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
                   {cancelState.message} <PhoneLink className="font-medium underline" />
                 </p>
               )}

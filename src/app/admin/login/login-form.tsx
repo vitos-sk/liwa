@@ -20,7 +20,7 @@ export function LoginForm() {
         autoCapitalize="off"
         spellCheck={false}
         defaultValue="team"
-        className="bg-paper -mt-1 h-14 rounded-xl px-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
+        className="bg-paper -mt-1 h-14 rounded-md px-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
       />
       <label className="text-muted mt-2 text-[0.8125rem]" htmlFor="password">
         Passwort
@@ -33,7 +33,7 @@ export function LoginForm() {
           required
           autoComplete="current-password"
           autoFocus
-          className="bg-paper h-14 w-full rounded-xl pr-24 pl-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
+          className="bg-paper h-14 w-full rounded-md pr-24 pl-4 outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-gold)]"
           aria-invalid={state.status === "error"}
           aria-describedby={state.status === "error" ? "login-err" : undefined}
         />
@@ -46,11 +46,11 @@ export function LoginForm() {
           {show ? "Verbergen" : "Anzeigen"}
         </button>
       </div>
-      <button type="submit" className="btn btn-gold mt-3" disabled={pending} aria-busy={pending}>
+      <button type="submit" className="btn btn-primary mt-3" disabled={pending} aria-busy={pending}>
         {pending ? "Wird geprüft …" : "Anmelden"}
       </button>
       {state.status === "error" && (
-        <p id="login-err" role="alert" className="rounded-xl bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
+        <p id="login-err" role="alert" className="rounded-md bg-[#fbf1ef] px-4 py-3 text-[0.875rem] text-[#a3392c]">
           {state.message}
         </p>
       )}

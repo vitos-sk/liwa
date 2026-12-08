@@ -24,7 +24,7 @@ export default function SettingsPage() {
               <p className="text-muted mt-1 text-[0.875rem]">
                 Für Urlaub, geänderte Öffnungszeiten oder ein Angebot. Eine Zeile, max. 200 Zeichen.
               </p>
-              <AdminForm action={saveSettingsAction} className="bg-paper mt-5 flex flex-col gap-4 rounded-2xl p-5">
+              <AdminForm action={saveSettingsAction} className="bg-paper mt-5 flex flex-col gap-4 rounded-lg p-5">
                 <label className={labelCls}>
                   Text
                   <input
@@ -57,7 +57,7 @@ export default function SettingsPage() {
               <AdminForm
                 action={changePasswordAction}
                 resetOnSuccess
-                className="bg-paper mt-5 grid gap-3 rounded-2xl p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                className="bg-paper mt-5 grid gap-3 rounded-lg p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
               >
                 <label className={labelCls}>
                   Neues Passwort

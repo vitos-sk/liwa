@@ -23,7 +23,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <Suspense
         fallback={
           <div className="container-page">
-            <div className="bg-paper/70 h-12 rounded-full" />
+            <div className="bg-paper/70 h-12 rounded-md" />
           </div>
         }
       >

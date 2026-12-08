@@ -40,52 +40,47 @@ export function Nav({ withNews = false }: { withNews?: boolean }) {
   return (
     <>
       <motion.header
-        className="sticky top-3 z-50 px-3 sm:top-4 sm:px-6"
-        animate={{ y: hidden ? "-140%" : "0%" }}
+        className={`ease-soft sticky top-0 z-50 border-b transition-[background-color,border-color] duration-500 ${
+          solid || open ? "bg-cream/85 border-line/80 backdrop-blur-xl" : "border-transparent"
+        }`}
+        animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: 0.4, ease: EASE }}
       >
-        <nav
-          aria-label="Hauptnavigation"
-          className={`ease-soft mx-auto flex h-14 max-w-[76rem] items-center justify-between gap-4 rounded-full border pr-2 pl-2 transition-[background-color,border-color,box-shadow] duration-500 ${
-            solid || open
-              ? "bg-paper/80 border-white/60 shadow-[0_12px_40px_-24px_rgba(42,34,28,0.35)] backdrop-blur-xl"
-              : "border-transparent"
-          }`}
-        >
+        <nav aria-label="Hauptnavigation" className="container-page flex h-16 items-center justify-between gap-4">
           <a
             href="#top"
             aria-label="LIWA, zum Seitenanfang"
-            className="shrink-0 rounded-full"
+            className="shrink-0 rounded-md"
             onClick={() => setOpen(false)}
           >
             <LogoHorizontal />
           </a>
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center lg:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
                   aria-current={active === l.href ? "true" : undefined}
-                  className={`relative block rounded-full px-4 py-2 text-[0.9375rem] transition-colors duration-300 ${
+                  className={`relative flex h-16 items-center px-4 text-[0.9375rem] transition-colors duration-300 ${
                     active === l.href ? "text-ink" : "text-muted hover:text-ink"
                   }`}
                 >
+                  {l.label}
                   {active === l.href && (
                     <motion.span
                       layoutId="nav-active"
-                      className="bg-cream absolute inset-0 rounded-full"
+                      className="bg-rose absolute inset-x-4 bottom-0 h-px"
                       transition={{ type: "spring", stiffness: 400, damping: 36 }}
                     />
                   )}
-                  <span className="relative">{l.label}</span>
                 </a>
               </li>
             ))}
           </ul>
 
           <div className="flex items-center gap-1.5">
-            <a href="#termin" className="btn btn-gold btn-sm" onClick={() => setOpen(false)}>
+            <a href="#termin" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>
               Termin
             </a>
             <button
@@ -94,7 +89,7 @@ export function Nav({ withNews = false }: { withNews?: boolean }) {
               aria-controls="mobile-menu"
               aria-label={open ? "Menü schließen" : "Menü öffnen"}
               onClick={() => setOpen((v) => !v)}
-              className="hover:bg-cream flex size-10 items-center justify-center rounded-full transition-colors lg:hidden"
+              className="hover:bg-cream flex size-10 items-center justify-center rounded-md transition-colors lg:hidden"
             >
               <span className="relative block h-3 w-5" aria-hidden>
                 <motion.span
@@ -211,7 +206,7 @@ function MobileMenu({
             transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
             className="flex flex-col gap-3"
           >
-            <a href="#termin" onClick={onClose} className="btn btn-gold w-full">
+            <a href="#termin" onClick={onClose} className="btn btn-primary w-full">
               Termin buchen
             </a>
             <PhoneLink className="btn btn-ghost w-full">

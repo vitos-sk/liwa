@@ -46,7 +46,7 @@ export function MobileCta() {
           <PhoneLink className="btn border-ink/10 bg-paper/90 shrink-0 border px-4 shadow-[0_8px_32px_-12px_rgba(42,34,28,0.4)] backdrop-blur-xl">
             <PhoneIcon />
           </PhoneLink>
-          <a href="#termin" className="btn btn-gold flex-1 shadow-[0_8px_32px_-12px_rgba(42,34,28,0.5)]">
+          <a href="#termin" className="btn btn-primary flex-1 shadow-[0_8px_32px_-12px_rgba(42,34,28,0.5)]">
             Termin buchen
           </a>
         </motion.div>

@@ -12,7 +12,7 @@ import {
   useVelocity,
 } from "motion/react";
 
-const WORDS = ["Damen", "Herren", "Kinder", "Balayage", "Barber", "Braut", "Kosmetik"];
+const WORDS = ["Balayage", "Damen", "Braut", "Kosmetik", "Kinder", "Herren", "Barber"];
 
 const wrap = (min: number, max: number, v: number) => {
   const r = max - min;
@@ -45,7 +45,7 @@ export function KineticLine() {
     <>
       {WORDS.map((w, i) => (
         <span key={w} className="flex items-center gap-[0.35em] pr-[0.35em]">
-          <span className={i % 2 ? "text-gold-deep italic" : ""}>{w}</span>
+          <span className={i % 2 ? "text-rose italic" : ""}>{w}</span>
           <span className="bg-gold inline-block size-[0.12em] rounded-full" aria-hidden />
         </span>
       ))}

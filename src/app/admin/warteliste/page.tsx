@@ -41,9 +41,9 @@ export default function WaitlistPage() {
               {open} wartend · {rows.length - open} benachrichtigt
             </p>
             {rows.length === 0 ? (
-              <p className="bg-paper text-muted mt-4 rounded-2xl p-6">Niemand auf der Warteliste.</p>
+              <p className="bg-paper text-muted mt-4 rounded-lg p-6">Niemand auf der Warteliste.</p>
             ) : (
-              <ul className="bg-paper mt-4 overflow-hidden rounded-2xl">
+              <ul className="bg-paper mt-4 overflow-hidden rounded-lg">
                 {rows.map((r) => (
                   <li key={r.id} className="border-line flex items-center gap-4 border-b px-5 py-4 last:border-0">
                     <div className="min-w-0 flex-1">
@@ -58,13 +58,13 @@ export default function WaitlistPage() {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] ${r.notified_at ? "bg-emerald-50 text-emerald-800" : "bg-cream text-muted"}`}
+                      className={`shrink-0 rounded-md px-2.5 py-1 text-[0.75rem] ${r.notified_at ? "bg-emerald-50 text-emerald-800" : "bg-cream text-muted"}`}
                     >
                       {r.notified_at ? "benachrichtigt" : "wartet"}
                     </span>
                     <AdminForm action={deleteWaitlistAction}>
                       <input type="hidden" name="id" value={r.id} />
-                      <Submit className="text-muted hover:bg-cream hover:text-ink rounded-full px-3 py-2 text-[0.8125rem]">
+                      <Submit className="text-muted hover:bg-cream hover:text-ink rounded-md px-3 py-2 text-[0.8125rem]">
                         Entfernen
                       </Submit>
                     </AdminForm>

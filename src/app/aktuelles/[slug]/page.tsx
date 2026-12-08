@@ -47,7 +47,7 @@ async function Post({ params }: Pick<PageProps<"/aktuelles/[slug]">, "params">) 
       {post.excerpt && <p className="text-lead text-ink">{post.excerpt}</p>}
       <RichText text={post.body} />
       <p className="pt-10">
-        <Link href="/#termin" className="btn btn-gold no-underline!">
+        <Link href="/#termin" className="btn btn-primary no-underline!">
           Termin buchen
         </Link>
       </p>

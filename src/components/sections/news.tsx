@@ -8,7 +8,7 @@ import { formatPostDate, isLibraryPhoto } from "@/lib/photos";
 /** Neuigkeiten aus der Verwaltung: die letzten drei Beiträge. */
 export function News({ posts }: { posts: Post[] }) {
   return (
-    <section id="aktuelles" className="scroll-mt-20 py-24 sm:py-32">
+    <section id="aktuelles" className="section scroll-mt-20">
       <div className="container-page">
         <SectionHead
           index="03"
