@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { DemoPosts } from "../_demo/demo-admin";
 import Link from "next/link";
 import { formatPostDate } from "@/lib/photos";
 import { AdminGate, PageTitle } from "../_components/gate";
@@ -15,6 +17,7 @@ type Row = {
 };
 
 export default function PostsPage() {
+  if (!ADMIN_LIVE) return <DemoPosts />;
   return (
     <AdminGate>
       {async (staff) => {

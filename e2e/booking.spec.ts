@@ -93,3 +93,31 @@ test("SEO: LocalBusiness-Markup mit korrekter Adresse", async ({ page }) => {
   expect(json.address.streetAddress).toBe("Zähringer Str. 36");
   expect(json.telephone).toBe("+49 761 48981193");
 });
+
+test("Demo-Verwaltung: Anmelden, Website-Buchung erscheint, Preis ändern", async ({ page }) => {
+  // Buchung auf der Website
+  await page.goto("/");
+  const widget = page.locator("#termin");
+  await widget.getByRole("button", { name: /Termin wählen/ }).click();
+  await widget.getByRole("button", { name: /Herren/ }).click();
+  await widget.getByRole("radiogroup", { name: "Uhrzeit" }).getByRole("radio").first().click();
+  await widget.getByLabel("Vor- und Nachname").fill("Erika Demo");
+  await widget.getByLabel("Telefon").fill("0761 999999");
+  await page.waitForTimeout(2100);
+  await widget.getByRole("button", { name: /Termin buchen ·/ }).click();
+  await expect(widget.getByRole("heading", { name: /Bis bald, Erika/ })).toBeVisible();
+
+  // Verwaltung
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.getByLabel("Passwort").fill("demo");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page.getByText("Demo-Verwaltung.")).toBeVisible();
+  await expect(page.getByText("Erika Demo")).toBeVisible();
+
+  await page.goto("/admin/leistungen");
+  const row = page.locator("li", { hasText: "Waschen, Schneiden, Föhnen" });
+  await row.getByLabel("Preis ab (€)").fill("49");
+  await row.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.locator("section", { hasText: "Vorschau Preisliste" }).getByText("ab 49 €")).toBeVisible();
+});

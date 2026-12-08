@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { DemoSettings } from "../_demo/demo-admin";
 import { changePasswordAction, saveSettingsAction } from "../actions";
 import { AdminGate, PageTitle } from "../_components/gate";
 import { AdminForm, Submit } from "../_components/form";
@@ -7,6 +9,7 @@ import { inputCls, labelCls } from "../_components/styles";
 export const metadata: Metadata = { title: "Einstellungen" };
 
 export default function SettingsPage() {
+  if (!ADMIN_LIVE) return <DemoSettings />;
   return (
     <AdminGate>
       {async (staff) => {

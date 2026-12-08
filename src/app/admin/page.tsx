@@ -1,4 +1,6 @@
 import { getServiceGroups } from "@/lib/content";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { DemoBookings } from "./_demo/demo-admin";
 import { addDays, berlinToInstant, formatLongDate, fromMinutes, toBerlin } from "@/lib/time";
 import { SLOT_STEP_MIN } from "@/lib/slots";
 import {
@@ -34,6 +36,7 @@ const TIMES = Array.from({ length: (18 - 9) * (60 / SLOT_STEP_MIN) }, (_, i) =>
 );
 
 export default function AdminPage() {
+  if (!ADMIN_LIVE) return <DemoBookings />;
   return (
     <AdminGate>
       {async (staff) => {

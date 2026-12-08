@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { Suspense } from "react";
+import { DemoPostEditorRoute } from "../../_demo/demo-routes";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,6 +26,12 @@ type Post = {
 };
 
 export default function EditPostPage({ params, searchParams }: PageProps<"/admin/aktuelles/[id]">) {
+  if (!ADMIN_LIVE)
+    return (
+      <Suspense>
+        <DemoPostEditorRoute />
+      </Suspense>
+    );
   return (
     <AdminGate>
       {async (staff) => {

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { DemoWaitlist } from "../_demo/demo-admin";
 import { getService } from "@/lib/services";
 import { formatLongDate, toBerlin } from "@/lib/time";
 import { deleteWaitlistAction } from "../actions";
@@ -18,6 +20,7 @@ type Row = {
 };
 
 export default function WaitlistPage() {
+  if (!ADMIN_LIVE) return <DemoWaitlist />;
   return (
     <AdminGate>
       {async (staff) => {

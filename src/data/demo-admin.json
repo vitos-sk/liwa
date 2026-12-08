@@ -1,0 +1,121 @@
+{
+  "_hinweis": "Startdaten der Demo-Verwaltung. Tage relativ zu heute (0 = heute). Änderungen in der Demo bleiben im Browser.",
+  "bookings": [
+    {
+      "day": 0,
+      "time": "09:30",
+      "serviceId": "damen-wsf",
+      "name": "Sabine Keller",
+      "phone": "0761 2345671",
+      "source": "online"
+    },
+    {
+      "day": 0,
+      "time": "11:00",
+      "serviceId": "herren",
+      "name": "Jonas Weber",
+      "phone": "0176 5512340",
+      "source": "salon"
+    },
+    {
+      "day": 0,
+      "time": "14:00",
+      "serviceId": "balayage",
+      "name": "Laura Fischer",
+      "phone": "0151 9988776",
+      "source": "online"
+    },
+    {
+      "day": 1,
+      "time": "10:00",
+      "serviceId": "kinder",
+      "name": "Mia Schneider",
+      "phone": "0761 4455667",
+      "source": "online"
+    },
+    {
+      "day": 1,
+      "time": "10:30",
+      "serviceId": "damen-wsf",
+      "name": "Anna Hoffmann",
+      "phone": "0172 3344556",
+      "source": "online",
+      "rescheduled": true
+    },
+    {
+      "day": 1,
+      "time": "15:30",
+      "serviceId": "bart",
+      "name": "Murat Yilmaz",
+      "phone": "0157 2211334",
+      "source": "salon"
+    },
+    {
+      "day": 2,
+      "time": "09:00",
+      "serviceId": "microblading",
+      "name": "Elena Petrova",
+      "phone": "0160 7788990",
+      "source": "online"
+    },
+    {
+      "day": 2,
+      "time": "13:00",
+      "serviceId": "coloration",
+      "name": "Claudia Braun",
+      "phone": "0761 1122334",
+      "source": "online",
+      "cancelled": true
+    },
+    {
+      "day": 3,
+      "time": "11:30",
+      "serviceId": "fade-bart",
+      "name": "Leon Wagner",
+      "phone": "0171 6655443",
+      "source": "online"
+    },
+    {
+      "day": 4,
+      "time": "16:00",
+      "serviceId": "damen-wsf",
+      "name": "Julia Becker",
+      "phone": "0761 9988112",
+      "source": "online"
+    },
+    {
+      "day": 6,
+      "time": "10:00",
+      "serviceId": "balayage",
+      "name": "Sophie Richter",
+      "phone": "0152 4433221",
+      "source": "online"
+    }
+  ],
+  "waitlist": [
+    { "day": 0, "serviceId": "damen-wsf", "name": "Katharina M.", "email": "katharina@example.de" },
+    { "day": 2, "serviceId": "balayage", "name": null, "email": "lena.w@example.de", "notified": true }
+  ],
+  "closures": [{ "day": 17, "days": 3, "reason": "Weihnachtsferien" }],
+  "posts": [
+    {
+      "slug": "neu-balayage-spezialistin",
+      "title": "Neu bei uns: Balayage mit Glossing",
+      "excerpt": "Natürliche Farbverläufe, die mitwachsen. Jetzt online buchbar.",
+      "body": "Sonnengeküsste Längen ohne harten Ansatz: Balayage wird frei Hand gemalt und wächst weich heraus.\n\n## So läuft es ab\n- Beratung und Farbwahl\n- Balayage frei Hand\n- Glossing für Glanz\n\nPlanen Sie etwa drei Stunden ein.",
+      "cover": "/photos/blond.jpg",
+      "published": true,
+      "day": -5
+    },
+    {
+      "slug": "oeffnungszeiten-feiertage",
+      "title": "Öffnungszeiten an den Feiertagen",
+      "excerpt": "Zwischen den Jahren haben wir kurz geschlossen.",
+      "body": "Wir machen eine kleine Pause und sind ab dem 2. Januar wieder für Sie da.",
+      "cover": "/photos/salon.jpg",
+      "published": false,
+      "day": -1
+    }
+  ],
+  "announcement": { "text": "Vom 24. bis 27. Dezember geschlossen. Frohe Feiertage!", "active": false }
+}

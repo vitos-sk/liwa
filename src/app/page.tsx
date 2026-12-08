@@ -4,6 +4,8 @@ import { MobileCta } from "@/components/mobile-cta";
 import { JsonLd } from "@/components/json-ld";
 import { DraftBar } from "@/components/draft-bar";
 import { Announcement } from "@/components/announcement";
+import { DemoAnnouncement } from "@/components/demo-announcement";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
 import { Hero } from "@/components/sections/hero";
 import { Statement } from "@/components/sections/statement";
 import { KineticLine } from "@/components/sections/kinetic-line";
@@ -26,6 +28,7 @@ export default async function Home() {
       <JsonLd />
       <DraftBar />
       {settings.announcement_active && settings.announcement && <Announcement text={settings.announcement} />}
+      {!ADMIN_LIVE && <DemoAnnouncement />}
       <Nav withNews={posts.length > 0} />
       <main id="top">
         <span id="inhalt" tabIndex={-1} className="sr-only">

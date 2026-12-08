@@ -56,7 +56,12 @@ supabase/migrations/      Schema, RLS, Doppelbuchungs-Schutz, Warteliste, Inhalt
 
 ## Verwaltung
 
-`/admin`, Anmeldung mit Benutzer `team` und Passwort (unter Einstellungen änderbar).
+**Demo (Standard, auch in Produktion):** `/admin`, Benutzer `demo`, Passwort `demo`. Läuft ohne Datenbank: Startdaten aus
+`src/data/demo-admin.json`, alle Änderungen bleiben im Browser (Button „Zurücksetzen“). Buchungen, die man auf der
+Website macht, erscheinen sofort in der Demo-Verwaltung, der Hinweis-Banner erscheint auf der Website.
+
+**Live (wenn der Salon übernimmt):** Vercel-Variable `ADMIN_MODE=live` setzen und Supabase verbinden. Dann Anmeldung mit
+Benutzer `team` und Passwort (unter Einstellungen änderbar); alles wirkt sofort auf der Website.
 
 - **Termine**: Übersicht 21 Tage, stornieren/wiederherstellen, telefonische Termine eintragen, Schließtage
 - **Warteliste**: wer auf einen frei werdenden Platz wartet (Benachrichtigung läuft automatisch)

@@ -17,6 +17,7 @@ import { DateStrip } from "./date-strip";
 import { Field } from "./field";
 import { BOOK_EVENT, type BookRequest } from "./events";
 import { downloadIcs } from "./ics";
+import { addSiteBooking } from "@/lib/demo-bookings";
 
 type Step = 1 | 2 | 3;
 type Slots =
@@ -331,6 +332,22 @@ function BookingFlow({
     }
     return r;
   }, INITIAL);
+
+  // Demo: Buchung im Browser merken, damit sie in der Demo-Verwaltung erscheint.
+  useEffect(() => {
+    if (state.status !== "success" || !state.booking.demo) return;
+    const b = state.booking;
+    addSiteBooking({
+      serviceId: b.serviceId,
+      serviceName: b.serviceName,
+      date: b.date,
+      time: b.time,
+      durationMin: b.durationMin,
+      name: b.name,
+      phone: contact.phone,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   // Fokus & Sichtbarkeit folgen dem Ablauf.
   useEffect(() => {

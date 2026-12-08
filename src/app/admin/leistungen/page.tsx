@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ADMIN_LIVE } from "@/lib/admin-mode";
+import { DemoServices } from "../_demo/demo-admin";
 import { SERVICE_GROUPS, type ServiceOverride } from "@/lib/services";
 import { resetServiceAction, saveServiceAction } from "../actions";
 import { AdminGate, PageTitle } from "../_components/gate";
@@ -8,6 +10,7 @@ import { inputCls } from "../_components/styles";
 export const metadata: Metadata = { title: "Leistungen" };
 
 export default function ServicesPage() {
+  if (!ADMIN_LIVE) return <DemoServices />;
   return (
     <AdminGate>
       {async (staff) => {
