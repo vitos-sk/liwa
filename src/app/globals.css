@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/*
+ * LIWA Design-Tokens: "Weniger, aber besser"
+ * Ein Akzent (Gold), sonst neutral. Abstände im 8px-Raster (Tailwind-Spacing: 1 = 4px → wir nutzen gerade Stufen).
+ * Zwei Schriften aus einer Familie (Instrument): Serif für Haltung, Sans für Klarheit. Schreibschrift nur im Logo.
+ * Fünf Schriftgrade: caption · body · lead · h2 · display.
+ */
+@theme {
+  --color-cream: #f4efe7;
+  --color-paper: #fbf8f3;
+  --color-sand: #e9e0d2;
+  --color-line: #ddd2c2;
+  --color-ink: #2a221c;
+  --color-muted: #6f6358;
+  --color-gold: #b8925a;
+  --color-gold-light: #d8bc8a;
+  --color-gold-deep: #8e6a3a;
+  --color-espresso: #1c1714;
+
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
+  --font-script: var(--font-great-vibes), cursive;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.16em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.1875rem;
+  --text-lead--line-height: 1.5;
+  --text-h2: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
+  --text-h2--line-height: 0.95;
+  --text-display: clamp(4.5rem, 1.5rem + 7.5vw, 8.75rem);
+  --text-display--line-height: 0.86;
+
+  --radius-card: 1.5rem;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 60s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream text-body text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11";
+  }
+  /* Feines Papierkorn: Tiefe ohne Bilder, ~1 KB */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  ::selection {
+    @apply bg-gold-light text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal tracking-[-0.015em] text-balance;
+  }
+  h1 em,
+  h2 em {
+    @apply text-gold-deep italic;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-caption text-muted font-sans font-medium tracking-[0.16em] uppercase;
+  }
+
+  /* Buttons: Pillen, eine Höhe, klare Zustände */
+  .btn {
+    @apply text-body ease-soft inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-300 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-gold {
+    @apply bg-gold text-espresso hover:bg-gold-light shadow-[0_1px_0_rgba(255,255,255,0.4)_inset,0_8px_24px_-12px_rgba(142,106,58,0.6)];
+  }
+  .btn-ghost {
+    @apply border-ink/15 text-ink hover:border-ink/40 hover:bg-paper border;
+  }
+  .btn-sm {
+    @apply min-h-10 px-5 text-[0.9375rem];
+  }
+
+  .link-arrow {
+    @apply text-ink decoration-gold/50 hover:decoration-gold inline-flex items-center gap-2 font-medium underline decoration-1 underline-offset-[6px] transition-colors duration-300;
+  }
+
+  /* Bild-Platzhalter, bis echte Fotos vom Salon da sind */
+  .ph {
+    @apply bg-sand relative overflow-hidden;
+    background-image:
+      radial-gradient(120% 80% at 20% 10%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(90% 70% at 85% 90%, rgba(184, 146, 90, 0.28), transparent 65%),
+      linear-gradient(160deg, var(--ph-a, #ebe2d4), var(--ph-b, #d9c9b1));
+  }
+}
